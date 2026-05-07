@@ -1,0 +1,351 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { getLesson, topicGroups, type Lesson } from "@/lib/lessons";
+import type { AnimationStep } from "@/lib/animation/types";
+
+const DEFAULT_VALUES = [64, 28, 88, 12, 52, 96, 36, 72, 44, 8];
+const INPUT_LIMIT = 12;
+
+export function LessonLab({ slug }: { slug: string }) {
+  const lesson = getLesson(slug);
+  const [values, setValues] = useState(DEFAULT_VALUES);
+  const [input, setInput] = useState(DEFAULT_VALUES.join(", "));
+  const [inputError, setInputError] = useState("");
+  const [stepIndex, setStepIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(700);
+
+  if (!lesson) {
+    throw new Error(`Unknown lesson: ${slug}`);
+  }
+
+  const steps = useMemo(() => lesson.createSteps(values), [lesson, values]);
+  const currentStep = steps[stepIndex] ?? steps[0];
+
+  useEffect(() => {
+    if (!isPlaying || stepIndex >= steps.length - 1) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setStepIndex((current) => {
+        const next = Math.min(current + 1, steps.length - 1);
+
+        if (next >= steps.length - 1) {
+          setIsPlaying(false);
+        }
+
+        return next;
+      });
+    }, speed);
+
+    return () => window.clearTimeout(timeout);
+  }, [isPlaying, speed, stepIndex, steps.length]);
+
+  function applyInput() {
+    const result = parseInput(input);
+
+    if (!result.ok) {
+      setInputError(result.message);
+      setIsPlaying(false);
+      return;
+    }
+
+    setInputError("");
+    setValues(result.values);
+    setStepIndex(0);
+    setIsPlaying(false);
+  }
+
+  function randomize() {
+    const nextValues = Array.from({ length: 10 }, () =>
+      Math.floor(Math.random() * 90 + 10)
+    );
+    setValues(nextValues);
+    setInput(nextValues.join(", "));
+    setInputError("");
+    setStepIndex(0);
+    setIsPlaying(false);
+  }
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar" aria-label="Topic navigation">
+        <Link className="brand" href="/sorting/quick-sort">
+          <span className="brand-mark">A</span>
+          <div>
+            <p>AlgoLens</p>
+            <span>Visual learning lab</span>
+          </div>
+        </Link>
+
+        <nav className="topic-list">
+          {topicGroups.map((topic) => (
+            <section key={topic.label} className="topic-group">
+              <div className="topic-heading">
+                <h2>{topic.label}</h2>
+                <span>{topic.status}</span>
+              </div>
+              {topic.items.map((item) =>
+                item.href === "#" ? (
+                  <button className="topic" key={item.slug} type="button" disabled>
+                    {item.label}
+                  </button>
+                ) : (
+                  <Link
+                    className={item.slug === lesson.slug ? "topic active" : "topic"}
+                    href={item.href}
+                    key={item.slug}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              )}
+            </section>
+          ))}
+        </nav>
+      </aside>
+
+      <section className="workspace">
+        <header className="hero">
+          <div>
+            <p className="eyebrow">Interactive DSA and system design</p>
+            <h1>Learn complex engineering ideas by watching them move.</h1>
+          </div>
+          <div className="hero-metrics" aria-label={`${lesson.panelTitle} metrics`}>
+            <span>
+              <strong>{steps.length}</strong>
+              steps
+            </span>
+            <span>
+              <strong>{lesson.complexity.average}</strong>
+              average
+            </span>
+            <span>
+              <strong>{lesson.complexity.space}</strong>
+              space
+            </span>
+          </div>
+        </header>
+
+        <section className="lab-grid">
+          <div className="visualizer-panel">
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">{lesson.eyebrow}</p>
+                <h2>{lesson.title}</h2>
+              </div>
+              <span className="step-pill">
+                Step {stepIndex + 1} / {steps.length}
+              </span>
+            </div>
+
+            <ArrayVisualizer step={currentStep} />
+
+            <div className="controls" aria-label="Animation controls">
+              <button
+                type="button"
+                onClick={() => setStepIndex(0)}
+                aria-label="Reset animation"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setStepIndex((index) => Math.max(index - 1, 0))}
+                aria-label="Previous step"
+              >
+                Prev
+              </button>
+              <button
+                className="primary"
+                type="button"
+                onClick={() => setIsPlaying((current) => !current)}
+                aria-label={isPlaying ? "Pause animation" : "Play animation"}
+              >
+                {isPlaying ? "Pause" : "Play"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setStepIndex((index) => Math.min(index + 1, steps.length - 1))
+                }
+                aria-label="Next step"
+              >
+                Next
+              </button>
+              <button type="button" onClick={randomize}>
+                Shuffle
+              </button>
+            </div>
+
+            <label className="speed-control">
+              <span>Animation speed</span>
+              <input
+                type="range"
+                min="180"
+                max="1200"
+                step="40"
+                value={speed}
+                onChange={(event) => setSpeed(Number(event.target.value))}
+              />
+            </label>
+          </div>
+
+          <aside className="inspector">
+            <section>
+              <p className="eyebrow">Current operation</p>
+              <h2>{currentStep.title}</h2>
+              <p>{currentStep.explanation}</p>
+            </section>
+
+            <section>
+              <p className="eyebrow">Try your own input</p>
+              <div className="input-row">
+                <input
+                  value={input}
+                  onChange={(event) => {
+                    setInput(event.target.value);
+                    setInputError("");
+                  }}
+                  aria-describedby={inputError ? "input-error" : undefined}
+                  aria-invalid={Boolean(inputError)}
+                  aria-label="Array values"
+                />
+                <button type="button" onClick={applyInput}>
+                  Run
+                </button>
+              </div>
+              {inputError ? (
+                <p className="input-error" id="input-error">
+                  {inputError}
+                </p>
+              ) : (
+                <p className="input-hint">
+                  Use 3-{INPUT_LIMIT} positive numbers separated by commas.
+                </p>
+              )}
+            </section>
+
+            <ComplexityPanel lesson={lesson} />
+            <CodeTrace activeLine={currentStep.codeLine} lines={lesson.codeLines} />
+          </aside>
+        </section>
+      </section>
+    </main>
+  );
+}
+
+function parseInput(input: string):
+  | { ok: true; values: number[] }
+  | { ok: false; message: string } {
+  const rawItems = input
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (rawItems.length < 3) {
+    return { ok: false, message: "Enter at least 3 numbers to visualize the sort." };
+  }
+
+  if (rawItems.length > INPUT_LIMIT) {
+    return { ok: false, message: `Use ${INPUT_LIMIT} numbers or fewer so the bars stay readable.` };
+  }
+
+  const values = rawItems.map((item) => Number(item));
+
+  if (values.some((value) => !Number.isFinite(value))) {
+    return { ok: false, message: "Only comma-separated numbers are supported." };
+  }
+
+  if (values.some((value) => value <= 0)) {
+    return { ok: false, message: "Use positive numbers so every bar has visible height." };
+  }
+
+  if (values.some((value) => !Number.isInteger(value))) {
+    return { ok: false, message: "Use whole numbers for the clearest step-by-step animation." };
+  }
+
+  return { ok: true, values };
+}
+
+function ArrayVisualizer({ step }: { step: AnimationStep }) {
+  const max = Math.max(...step.values);
+  const columns = `repeat(${step.values.length}, minmax(38px, 1fr))`;
+
+  return (
+    <div
+      className="array-stage"
+      style={{ gridTemplateColumns: columns }}
+      aria-label="Array visualization"
+    >
+      {step.values.map((value, index) => {
+        const height = `${Math.max((value / max) * 100, 12)}%`;
+        const state = getBarState(step, index);
+
+        return (
+          <div className="bar-slot" key={`${index}-${value}`}>
+            <div className={`bar ${state}`} style={{ height }}>
+              <span>{value}</span>
+            </div>
+            <small>{index}</small>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function getBarState(step: AnimationStep, index: number) {
+  if (step.sortedIndices.includes(index)) return "sorted";
+  if (step.pivotIndex === index) return "pivot";
+  if (step.swapIndices.includes(index)) return "swap";
+  if (step.compareIndices.includes(index)) return "compare";
+  if (step.activeRange && index >= step.activeRange[0] && index <= step.activeRange[1]) {
+    return "active-range";
+  }
+  return "";
+}
+
+function ComplexityPanel({ lesson }: { lesson: Lesson }) {
+  return (
+    <section>
+      <p className="eyebrow">Complexity notes</p>
+      <div className="complexity-grid">
+        <span>
+          <strong>{lesson.complexity.average}</strong>
+          average
+        </span>
+        <span>
+          <strong>{lesson.complexity.worst}</strong>
+          worst
+        </span>
+        <span>
+          <strong>{lesson.complexity.space}</strong>
+          space
+        </span>
+        <span>
+          <strong>{lesson.complexity.stable}</strong>
+          stable
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function CodeTrace({ activeLine, lines }: { activeLine?: number; lines: string[] }) {
+  return (
+    <section>
+      <p className="eyebrow">Synced code trace</p>
+      <pre className="code-trace">
+        {lines.map((line, index) => (
+          <code className={activeLine === index + 1 ? "active-line" : ""} key={line}>
+            {line}
+          </code>
+        ))}
+      </pre>
+    </section>
+  );
+}
