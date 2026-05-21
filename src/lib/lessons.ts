@@ -1,3 +1,4 @@
+import { createBinarySearchSteps } from "@/lib/algorithms/binarysearch";
 import { createMergeSortSteps } from "@/lib/algorithms/mergesort";
 import { createQuickSortSteps } from "@/lib/algorithms/quicksort";
 import type { AnimationStep } from "@/lib/animation/types";
@@ -33,7 +34,7 @@ export const lessons: Lesson[] = [
     panelTitle: "Quick Sort",
     complexity: {
       average: "O(n log n)",
-      worst: "O(n^2)",
+      worst: "O(n²)",
       space: "O(log n)",
       stable: "No"
     },
@@ -72,14 +73,46 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createMergeSortSteps
+  },
+  {
+    slug: "binary-search",
+    href: "/searching/binary-search",
+    name: "Binary Search",
+    category: "Searching",
+    status: "Live",
+    eyebrow: "Searching lab",
+    title: "Binary Search Divide and Conquer",
+    panelTitle: "Binary Search",
+    complexity: {
+      average: "O(log n)",
+      worst: "O(log n)",
+      space: "O(1)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function binarySearch(arr, target) {",
+      "  let low = 0, high = arr.length - 1;",
+      "  while (low <= high) {",
+      "    const mid = Math.floor((low + high) / 2);",
+      "    if (arr[mid] === target) return mid;",
+      "    else if (arr[mid] < target) low = mid + 1;",
+      "    else high = mid - 1;",
+      "  }",
+      "  return -1;",
+      "}"
+    ],
+    createSteps: createBinarySearchSteps
   }
 ];
+
+const sortingLessons = lessons.filter((l) => l.category === "Sorting");
+const searchingLessons = lessons.filter((l) => l.category === "Searching");
 
 export const topicGroups = [
   {
     label: "Sorting",
     status: "Live",
-    items: lessons.map((lesson) => ({
+    items: sortingLessons.map((lesson) => ({
       label: lesson.name,
       href: lesson.href,
       slug: lesson.slug
@@ -87,9 +120,13 @@ export const topicGroups = [
   },
   {
     label: "Searching",
-    status: "Next",
+    status: "Live",
     items: [
-      { label: "Binary Search", href: "#", slug: "binary-search" },
+      ...searchingLessons.map((lesson) => ({
+        label: lesson.name,
+        href: lesson.href,
+        slug: lesson.slug
+      })),
       { label: "Graph Search", href: "#", slug: "graph-search" }
     ]
   },

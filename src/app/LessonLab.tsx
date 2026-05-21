@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getLesson, topicGroups, type Lesson } from "@/lib/lessons";
 import type { AnimationStep } from "@/lib/animation/types";
 
@@ -24,6 +24,7 @@ export function LessonLab({ slug }: { slug: string }) {
   const steps = useMemo(() => lesson.createSteps(values), [lesson, values]);
   const currentStep = steps[stepIndex] ?? steps[0];
 
+  /* ---- Playback timer ----------------------------------- */
   useEffect(() => {
     if (!isPlaying || stepIndex >= steps.length - 1) {
       return;
@@ -44,6 +45,47 @@ export function LessonLab({ slug }: { slug: string }) {
     return () => window.clearTimeout(timeout);
   }, [isPlaying, speed, stepIndex, steps.length]);
 
+  /* ---- Keyboard shortcuts ------------------------------- */
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      // Don't capture when typing in an input
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+
+      switch (event.key) {
+        case " ":
+          event.preventDefault();
+          setIsPlaying((current) => !current);
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          setStepIndex((index) => Math.max(index - 1, 0));
+          break;
+        case "ArrowRight":
+          event.preventDefault();
+          setStepIndex((index) => Math.min(index + 1, steps.length - 1));
+          break;
+        case "r":
+        case "R":
+          event.preventDefault();
+          setStepIndex(0);
+          setIsPlaying(false);
+          break;
+      }
+    },
+    [steps.length]
+  );
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleKeyDown]);
+
+  /* ---- Input handlers ----------------------------------- */
   function applyInput() {
     const result = parseInput(input);
 
@@ -70,11 +112,13 @@ export function LessonLab({ slug }: { slug: string }) {
     setIsPlaying(false);
   }
 
+  const progressPercent = steps.length > 1 ? (stepIndex / (steps.length - 1)) * 100 : 100;
+
   return (
     <main className="app-shell">
       <aside className="sidebar" aria-label="Topic navigation">
-        <Link className="brand" href="/sorting/quick-sort">
-          <span className="brand-mark">A</span>
+        <Link className="brand" href="/">
+          <span className="brand-mark" aria-hidden="true">⬡</span>
           <div>
             <p>AlgoLens</p>
             <span>Visual learning lab</span>
@@ -142,12 +186,19 @@ export function LessonLab({ slug }: { slug: string }) {
               </span>
             </div>
 
+            <div className="progress-wrap" role="progressbar" aria-valuenow={stepIndex + 1} aria-valuemin={1} aria-valuemax={steps.length}>
+              <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
+
             <ArrayVisualizer step={currentStep} />
 
             <div className="controls" aria-label="Animation controls">
               <button
                 type="button"
-                onClick={() => setStepIndex(0)}
+                onClick={() => {
+                  setStepIndex(0);
+                  setIsPlaying(false);
+                }}
                 aria-label="Reset animation"
               >
                 Reset
@@ -192,6 +243,12 @@ export function LessonLab({ slug }: { slug: string }) {
                 onChange={(event) => setSpeed(Number(event.target.value))}
               />
             </label>
+
+            <div className="kbd-hints" aria-label="Keyboard shortcuts">
+              <span><kbd>Space</kbd> play / pause</span>
+              <span><kbd>←</kbd><kbd>→</kbd> step</span>
+              <span><kbd>R</kbd> reset</span>
+            </div>
           </div>
 
           <aside className="inspector">
@@ -287,7 +344,13 @@ function ArrayVisualizer({ step }: { step: AnimationStep }) {
 
         return (
           <div className="bar-slot" key={`${index}-${value}`}>
-            <div className={`bar ${state}`} style={{ height }}>
+            <div
+              className={`bar ${state}`}
+              style={{
+                height,
+                animationDelay: `${index * 40}ms`
+              }}
+            >
               <span>{value}</span>
             </div>
             <small>{index}</small>
