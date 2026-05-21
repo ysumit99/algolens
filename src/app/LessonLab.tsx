@@ -40,7 +40,7 @@ export function LessonLab({ slug }: { slug: string }) {
 
         return next;
       });
-    }, speed);
+    }, 1380 - speed);
 
     return () => window.clearTimeout(timeout);
   }, [isPlaying, speed, stepIndex, steps.length]);
