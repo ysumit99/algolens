@@ -1,6 +1,12 @@
 import { createBinarySearchSteps } from "@/lib/algorithms/binarysearch";
+import { createBubbleSortSteps } from "@/lib/algorithms/bubblesort";
+import { createCountingSortSteps } from "@/lib/algorithms/countingsort";
+import { createHeapSortSteps } from "@/lib/algorithms/heapsort";
+import { createInsertionSortSteps } from "@/lib/algorithms/insertionsort";
 import { createMergeSortSteps } from "@/lib/algorithms/mergesort";
 import { createQuickSortSteps } from "@/lib/algorithms/quicksort";
+import { createRadixSortSteps } from "@/lib/algorithms/radixsort";
+import { createSelectionSortSteps } from "@/lib/algorithms/selectionsort";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -73,6 +79,173 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createMergeSortSteps
+  },
+  {
+    slug: "bubble-sort",
+    href: "/sorting/bubble-sort",
+    name: "Bubble Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Bubble Sort Adjacent Swap Flow",
+    panelTitle: "Bubble Sort",
+    complexity: {
+      average: "O(n²)",
+      worst: "O(n²)",
+      space: "O(1)",
+      stable: "Yes"
+    },
+    codeLines: [
+      "function bubbleSort(arr) {",
+      "  for (let i = 0; i < n - 1; i++) {",
+      "    for (let j = 0; j < n - 1 - i; j++) {",
+      "      if (arr[j] > arr[j + 1])",
+      "        swap(arr, j, j + 1);",
+      "    }",
+      "    if (!swapped) break;",
+      "  }",
+      "}"
+    ],
+    createSteps: createBubbleSortSteps
+  },
+  {
+    slug: "insertion-sort",
+    href: "/sorting/insertion-sort",
+    name: "Insertion Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Insertion Sort Shift and Place Flow",
+    panelTitle: "Insertion Sort",
+    complexity: {
+      average: "O(n²)",
+      worst: "O(n²)",
+      space: "O(1)",
+      stable: "Yes"
+    },
+    codeLines: [
+      "function insertionSort(arr) {",
+      "  for (let i = 1; i < n; i++) {",
+      "    const key = arr[i];",
+      "    let j = i - 1;",
+      "    while (j >= 0 && arr[j] > key)",
+      "      arr[j + 1] = arr[j--];",
+      "    arr[j + 1] = key;",
+      "  }",
+      "}"
+    ],
+    createSteps: createInsertionSortSteps
+  },
+  {
+    slug: "selection-sort",
+    href: "/sorting/selection-sort",
+    name: "Selection Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Selection Sort Find-Min and Swap Flow",
+    panelTitle: "Selection Sort",
+    complexity: {
+      average: "O(n²)",
+      worst: "O(n²)",
+      space: "O(1)",
+      stable: "No"
+    },
+    codeLines: [
+      "function selectionSort(arr) {",
+      "  for (let i = 0; i < n - 1; i++) {",
+      "    let min = i;",
+      "    for (let j = i + 1; j < n; j++)",
+      "      if (arr[j] < arr[min]) min = j;",
+      "    swap(arr, i, min);",
+      "  }",
+      "}"
+    ],
+    createSteps: createSelectionSortSteps
+  },
+  {
+    slug: "heap-sort",
+    href: "/sorting/heap-sort",
+    name: "Heap Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Heap Sort Build and Extract Flow",
+    panelTitle: "Heap Sort",
+    complexity: {
+      average: "O(n log n)",
+      worst: "O(n log n)",
+      space: "O(1)",
+      stable: "No"
+    },
+    codeLines: [
+      "function heapSort(arr) {",
+      "  buildMaxHeap(arr);",
+      "  for (let i = n - 1; i > 0; i--) {",
+      "    swap(arr, 0, i);",
+      "    heapify(arr, 0, i);",
+      "  }",
+      "}",
+      "function heapify(arr, root, size) {",
+      "  let largest = root;",
+      "  // compare children, swap if needed",
+      "  if (largest !== root) heapify(arr, largest, size);",
+      "}"
+    ],
+    createSteps: createHeapSortSteps
+  },
+  {
+    slug: "radix-sort",
+    href: "/sorting/radix-sort",
+    name: "Radix Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Radix Sort Digit-by-Digit Flow",
+    panelTitle: "Radix Sort",
+    complexity: {
+      average: "O(nk)",
+      worst: "O(nk)",
+      space: "O(n + k)",
+      stable: "Yes"
+    },
+    codeLines: [
+      "function radixSort(arr) {",
+      "  for (let exp = 1; max/exp >= 1; exp *= 10) {",
+      "    countingSortByDigit(arr, exp);",
+      "  }",
+      "}",
+      "function countingSortByDigit(arr, exp) {",
+      "  // count, cumulate, place, copy back",
+      "}"
+    ],
+    createSteps: createRadixSortSteps
+  },
+  {
+    slug: "counting-sort",
+    href: "/sorting/counting-sort",
+    name: "Counting Sort",
+    category: "Sorting",
+    status: "Live",
+    eyebrow: "Sorting lab",
+    title: "Counting Sort Frequency and Place Flow",
+    panelTitle: "Counting Sort",
+    complexity: {
+      average: "O(n + k)",
+      worst: "O(n + k)",
+      space: "O(n + k)",
+      stable: "Yes"
+    },
+    codeLines: [
+      "function countingSort(arr) {",
+      "  count occurrences of each value;",
+      "  compute cumulative counts;",
+      "  for (let i = n - 1; i >= 0; i--)",
+      "    output[--count[arr[i]]] = arr[i];",
+      "  copy output back to arr;",
+      "}"
+    ],
+    createSteps: createCountingSortSteps
   },
   {
     slug: "binary-search",
