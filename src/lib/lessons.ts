@@ -3,10 +3,14 @@ import { createBubbleSortSteps } from "@/lib/algorithms/bubblesort";
 import { createCountingSortSteps } from "@/lib/algorithms/countingsort";
 import { createHeapSortSteps } from "@/lib/algorithms/heapsort";
 import { createInsertionSortSteps } from "@/lib/algorithms/insertionsort";
+import { createInterpolationSearchSteps } from "@/lib/algorithms/interpolationsearch";
+import { createLinearSearchSteps } from "@/lib/algorithms/linearsearch";
 import { createMergeSortSteps } from "@/lib/algorithms/mergesort";
 import { createQuickSortSteps } from "@/lib/algorithms/quicksort";
 import { createRadixSortSteps } from "@/lib/algorithms/radixsort";
 import { createSelectionSortSteps } from "@/lib/algorithms/selectionsort";
+import { createSlidingWindowSteps } from "@/lib/algorithms/slidingwindow";
+import { createTwoPointerSteps } from "@/lib/algorithms/twopointer";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -248,6 +252,32 @@ export const lessons: Lesson[] = [
     createSteps: createCountingSortSteps
   },
   {
+    slug: "linear-search",
+    href: "/searching/linear-search",
+    name: "Linear Search",
+    category: "Searching",
+    status: "Live",
+    eyebrow: "Searching lab",
+    title: "Linear Search Sequential Scan",
+    panelTitle: "Linear Search",
+    complexity: {
+      average: "O(n)",
+      worst: "O(n)",
+      space: "O(1)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function linearSearch(arr, target) {",
+      "  for (let i = 0; i < arr.length; i++) {",
+      "    if (arr[i] === target)",
+      "      return i;",
+      "  }",
+      "  return -1;",
+      "}"
+    ],
+    createSteps: createLinearSearchSteps
+  },
+  {
     slug: "binary-search",
     href: "/searching/binary-search",
     name: "Binary Search",
@@ -275,6 +305,94 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createBinarySearchSteps
+  },
+  {
+    slug: "interpolation-search",
+    href: "/searching/interpolation-search",
+    name: "Interpolation Search",
+    category: "Searching",
+    status: "Live",
+    eyebrow: "Searching lab",
+    title: "Interpolation Search Probe Flow",
+    panelTitle: "Interpolation Search",
+    complexity: {
+      average: "O(log log n)",
+      worst: "O(n)",
+      space: "O(1)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function interpolationSearch(arr, target) {",
+      "  let low = 0, high = arr.length - 1;",
+      "  while (low <= high && target >= arr[low] && target <= arr[high]) {",
+      "    const pos = low + Math.floor(",
+      "      ((target - arr[low]) * (high - low)) / (arr[high] - arr[low])",
+      "    );",
+      "    if (arr[pos] === target) return pos;",
+      "    else if (arr[pos] < target) low = pos + 1;",
+      "    else high = pos - 1;",
+      "  }",
+      "  return -1;",
+      "}"
+    ],
+    createSteps: createInterpolationSearchSteps
+  },
+  {
+    slug: "two-pointer",
+    href: "/searching/two-pointer",
+    name: "Two Pointer",
+    category: "Searching",
+    status: "Live",
+    eyebrow: "Techniques lab",
+    title: "Two Pointer Converging Sum",
+    panelTitle: "Two Pointer",
+    complexity: {
+      average: "O(n)",
+      worst: "O(n)",
+      space: "O(1)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function twoPointer(arr, target) {",
+      "  let left = 0, right = arr.length - 1;",
+      "  while (left < right) {",
+      "    const sum = arr[left] + arr[right];",
+      "    if (sum === target) return [left, right];",
+      "    else if (sum < target) left++;",
+      "    else right--;",
+      "  }",
+      "  return null;",
+      "}"
+    ],
+    createSteps: createTwoPointerSteps
+  },
+  {
+    slug: "sliding-window",
+    href: "/searching/sliding-window",
+    name: "Sliding Window",
+    category: "Searching",
+    status: "Live",
+    eyebrow: "Techniques lab",
+    title: "Sliding Window Max Subarray Sum",
+    panelTitle: "Sliding Window",
+    complexity: {
+      average: "O(n)",
+      worst: "O(n)",
+      space: "O(1)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function slidingWindow(arr, k) {",
+      "  let windowSum = sum(arr[0..k-1]);",
+      "  let maxSum = windowSum;",
+      "  for (let i = k; i < arr.length; i++) {",
+      "    windowSum += arr[i] - arr[i - k];",
+      "    maxSum = Math.max(maxSum, windowSum);",
+      "  }",
+      "  return maxSum;",
+      "}"
+    ],
+    createSteps: createSlidingWindowSteps
   }
 ];
 
@@ -292,16 +410,13 @@ export const topicGroups = [
     }))
   },
   {
-    label: "Searching",
+    label: "Searching & Techniques",
     status: "Live",
-    items: [
-      ...searchingLessons.map((lesson) => ({
-        label: lesson.name,
-        href: lesson.href,
-        slug: lesson.slug
-      })),
-      { label: "Graph Search", href: "#", slug: "graph-search" }
-    ]
+    items: searchingLessons.map((lesson) => ({
+      label: lesson.name,
+      href: lesson.href,
+      slug: lesson.slug
+    }))
   },
   {
     label: "Trees",
