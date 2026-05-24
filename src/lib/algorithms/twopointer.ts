@@ -27,9 +27,10 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
     });
   }
 
-  snapshot("Start", `Two Pointer technique begins on the sorted array. Find two numbers that sum to ${target}. Left pointer starts at index 0, right pointer at index ${n - 1}.`, {
+  snapshot("Start", `Find two numbers in the sorted array that sum to ${target}. Place one pointer at the start and one at the end, then converge.`, {
     activeRange: [0, n - 1],
-    codeLine: 1
+    codeLine: 1,
+    metadata: { "Target Sum": `${target}`, "Left →": `idx 0 = ${values[0]}`, "← Right": `idx ${n - 1} = ${values[n - 1]}` }
   });
 
   let left = 0;
@@ -38,39 +39,62 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
   while (left < right) {
     const sum = values[left] + values[right];
 
-    snapshot("Compute sum", `Left pointer at index ${left} (${values[left]}) + Right pointer at index ${right} (${values[right]}) = ${sum}. Target is ${target}.`, {
+    snapshot("Compute sum", `Left (${values[left]}) + Right (${values[right]}) = ${sum}. Target is ${target}.`, {
       activeRange: [left, right],
       compareIndices: [left, right],
-      codeLine: 3
+      codeLine: 3,
+      metadata: {
+        "Left →": `idx ${left} = ${values[left]}`,
+        "← Right": `idx ${right} = ${values[right]}`,
+        "Current Sum": `${sum}`,
+        "Target Sum": `${target}`,
+        "Comparison": sum === target ? "= ✓" : sum < target ? `${sum} < ${target}` : `${sum} > ${target}`
+      }
     });
 
     if (sum === target) {
-      snapshot("Pair found", `${values[left]} + ${values[right]} = ${target}. Found the target pair at indices ${left} and ${right}!`, {
+      snapshot("✨ Pair found!", `${values[left]} + ${values[right]} = ${target}. Found the pair at indices ${left} and ${right}!`, {
         activeRange: [left, right],
         sortedIndices: [left, right],
-        codeLine: 4
+        codeLine: 4,
+        metadata: {
+          "Left →": `idx ${left} = ${values[left]}`,
+          "← Right": `idx ${right} = ${values[right]}`,
+          "Sum": `${values[left]} + ${values[right]} = ${target} ✨`
+        }
       });
       break;
     } else if (sum < target) {
-      snapshot("Move left pointer →", `Sum ${sum} < ${target}. We need a larger sum, so move the left pointer right to index ${left + 1}.`, {
+      snapshot("Sum too small → move left", `${sum} < ${target}. Need a larger sum, so advance the left pointer to the next larger value.`, {
         activeRange: [left, right],
         swapIndices: [left],
-        codeLine: 5
+        codeLine: 5,
+        metadata: {
+          "Left →": `idx ${left} → ${left + 1}`,
+          "← Right": `idx ${right} = ${values[right]}`,
+          "Why": `${sum} < ${target}, need larger`
+        }
       });
       left++;
     } else {
-      snapshot("Move right pointer ←", `Sum ${sum} > ${target}. We need a smaller sum, so move the right pointer left to index ${right - 1}.`, {
+      snapshot("Sum too large ← move right", `${sum} > ${target}. Need a smaller sum, so move the right pointer to the next smaller value.`, {
         activeRange: [left, right],
         swapIndices: [right],
-        codeLine: 6
+        codeLine: 6,
+        metadata: {
+          "Left →": `idx ${left} = ${values[left]}`,
+          "← Right": `idx ${right} → ${right - 1}`,
+          "Why": `${sum} > ${target}, need smaller`
+        }
       });
       right--;
     }
   }
 
-  snapshot("Complete", `Two Pointer search finished. The pair summing to ${target} was found in O(n) time with O(1) space.`, {
+  snapshot("Complete", `Two Pointer search finished. The pair summing to ${target} was found in O(n) time.`, {
     sortedIndices: values.map((_, i) => i),
-    codeLine: 8
+    codeLine: 8,
+    metadata: { "Result": `${values[leftTarget]} + ${values[rightTarget]} = ${target}`, "Time": "O(n)", "Space": "O(1)" }
   });
 
   return steps;

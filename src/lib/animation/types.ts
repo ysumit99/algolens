@@ -9,4 +9,5 @@ export type AnimationStep = {
   sortedIndices: number[];
   pivotIndex?: number;
   codeLine?: number;
+  metadata?: Record<string, string>;
 };

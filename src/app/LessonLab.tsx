@@ -190,7 +190,15 @@ export function LessonLab({ slug }: { slug: string }) {
               <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
             </div>
 
-            <ArrayVisualizer step={currentStep} />
+            <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
+
+            <div className="bar-legend" aria-label="Color legend">
+              <span className="legend-item"><span className="legend-dot compare" /> Comparing</span>
+              <span className="legend-item"><span className="legend-dot pivot" /> Pivot / Mid</span>
+              <span className="legend-item"><span className="legend-dot swap" /> Swapping</span>
+              <span className="legend-item"><span className="legend-dot sorted" /> Sorted / Found</span>
+              <span className="legend-item"><span className="legend-dot active-range" /> Active Range</span>
+            </div>
 
             <div className="controls" aria-label="Animation controls">
               <button
@@ -257,6 +265,20 @@ export function LessonLab({ slug }: { slug: string }) {
               <h2>{currentStep.title}</h2>
               <p>{currentStep.explanation}</p>
             </section>
+
+            {currentStep.metadata && Object.keys(currentStep.metadata).length > 0 && (
+              <section>
+                <p className="eyebrow">Algorithm state</p>
+                <div className="state-grid">
+                  {Object.entries(currentStep.metadata).map(([key, value]) => (
+                    <span key={key}>
+                      <strong>{value}</strong>
+                      {key}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section>
               <p className="eyebrow">Try your own input</p>
@@ -328,9 +350,18 @@ function parseInput(input: string):
   return { ok: true, values };
 }
 
-function ArrayVisualizer({ step }: { step: AnimationStep }) {
+function ArrayVisualizer({ step, showWindowBracket = false }: { step: AnimationStep; showWindowBracket?: boolean }) {
   const max = Math.max(...step.values);
-  const columns = `repeat(${step.values.length}, minmax(38px, 1fr))`;
+  const n = step.values.length;
+  const columns = `repeat(${n}, minmax(38px, 1fr))`;
+
+  // Calculate window bracket position as percentage
+  const bracket = showWindowBracket && step.activeRange
+    ? {
+        left: `${(step.activeRange[0] / n) * 100}%`,
+        width: `${((step.activeRange[1] - step.activeRange[0] + 1) / n) * 100}%`
+      }
+    : null;
 
   return (
     <div
@@ -338,6 +369,15 @@ function ArrayVisualizer({ step }: { step: AnimationStep }) {
       style={{ gridTemplateColumns: columns }}
       aria-label="Array visualization"
     >
+      {bracket && (
+        <div
+          className="window-bracket"
+          style={{ left: bracket.left, width: bracket.width }}
+          aria-hidden="true"
+        >
+          <span className="window-bracket-label">Window</span>
+        </div>
+      )}
       {step.values.map((value, index) => {
         const height = `${Math.max((value / max) * 100, 12)}%`;
         const state = getBarState(step, index);
