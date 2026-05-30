@@ -11,6 +11,9 @@ import { createRadixSortSteps } from "@/lib/algorithms/radixsort";
 import { createSelectionSortSteps } from "@/lib/algorithms/selectionsort";
 import { createSlidingWindowSteps } from "@/lib/algorithms/slidingwindow";
 import { createTwoPointerSteps } from "@/lib/algorithms/twopointer";
+import { createBFSSteps } from "@/lib/algorithms/bfs";
+import { createDFSSteps } from "@/lib/algorithms/dfs";
+import { createDijkstraSteps } from "@/lib/algorithms/dijkstra";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -393,11 +396,107 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createSlidingWindowSteps
+  },
+  {
+    slug: "bfs",
+    href: "/graphs/bfs",
+    name: "Breadth-First Search (BFS)",
+    category: "Graphs",
+    status: "Live",
+    eyebrow: "Graphs lab",
+    title: "BFS Level-Order Graph Traversal",
+    panelTitle: "BFS",
+    complexity: {
+      average: "O(V + E)",
+      worst: "O(V + E)",
+      space: "O(V)",
+      stable: "Yes"
+    },
+    codeLines: [
+      "function BFS(graph, start) {",
+      "  const queue = [start], visited = new Set([start]);",
+      "  while (queue.length > 0) {",
+      "    const curr = queue.shift();",
+      "    for (const neighbor of graph[curr]) {",
+      "      if (!visited.has(neighbor)) {",
+      "        visited.add(neighbor);",
+      "        queue.push(neighbor);",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    createSteps: createBFSSteps
+  },
+  {
+    slug: "dfs",
+    href: "/graphs/dfs",
+    name: "Depth-First Search (DFS)",
+    category: "Graphs",
+    status: "Live",
+    eyebrow: "Graphs lab",
+    title: "DFS Backtracking Graph Traversal",
+    panelTitle: "DFS",
+    complexity: {
+      average: "O(V + E)",
+      worst: "O(V + E)",
+      space: "O(V)",
+      stable: "No"
+    },
+    codeLines: [
+      "function DFS(graph, start) {",
+      "  const visited = new Set();",
+      "  function explore(node) {",
+      "    visited.add(node);",
+      "    for (const neighbor of graph[node]) {",
+      "      if (!visited.has(neighbor))",
+      "        explore(neighbor);",
+      "    }",
+      "  }",
+      "  explore(start);",
+      "}"
+    ],
+    createSteps: createDFSSteps
+  },
+  {
+    slug: "dijkstra",
+    href: "/graphs/dijkstra",
+    name: "Dijkstra's Algorithm",
+    category: "Graphs",
+    status: "Live",
+    eyebrow: "Graphs lab",
+    title: "Dijkstra Shortest Path Tree (SPT)",
+    panelTitle: "Dijkstra",
+    complexity: {
+      average: "O((V + E) log V)",
+      worst: "O(V²)",
+      space: "O(V)",
+      stable: "No"
+    },
+    codeLines: [
+      "function Dijkstra(graph, start) {",
+      "  const dist = {}, pq = new MinPriorityQueue();",
+      "  dist[start] = 0;",
+      "  pq.insert(start, 0);",
+      "  while (!pq.isEmpty()) {",
+      "    const u = pq.extractMin();",
+      "    for (const { v, weight } of graph[u]) {",
+      "      const alt = dist[u] + weight;",
+      "      if (alt < dist[v]) {",
+      "        dist[v] = alt;",
+      "        pq.decreaseKey(v, alt);",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    createSteps: createDijkstraSteps
   }
 ];
 
 const sortingLessons = lessons.filter((l) => l.category === "Sorting");
 const searchingLessons = lessons.filter((l) => l.category === "Searching");
+const graphLessons = lessons.filter((l) => l.category === "Graphs");
 
 export const topicGroups = [
   {
@@ -413,6 +512,15 @@ export const topicGroups = [
     label: "Searching & Techniques",
     status: "Live",
     items: searchingLessons.map((lesson) => ({
+      label: lesson.name,
+      href: lesson.href,
+      slug: lesson.slug
+    }))
+  },
+  {
+    label: "Graphs",
+    status: "Live",
+    items: graphLessons.map((lesson) => ({
       label: lesson.name,
       href: lesson.href,
       slug: lesson.slug

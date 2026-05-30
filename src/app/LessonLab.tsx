@@ -21,6 +21,16 @@ export function LessonLab({ slug }: { slug: string }) {
     throw new Error(`Unknown lesson: ${slug}`);
   }
 
+  // Reset values when switching lessons to match the category structure
+  useEffect(() => {
+    const nextValues = lesson.category === "Graphs" ? [65] : DEFAULT_VALUES;
+    setValues(nextValues);
+    setInput(nextValues.join(", "));
+    setInputError("");
+    setStepIndex(0);
+    setIsPlaying(false);
+  }, [lesson]);
+
   const steps = useMemo(() => lesson.createSteps(values), [lesson, values]);
   const currentStep = steps[stepIndex] ?? steps[0];
 
@@ -190,15 +200,28 @@ export function LessonLab({ slug }: { slug: string }) {
               <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
             </div>
 
-            <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
+            {lesson.category === "Graphs" ? (
+              <GraphVisualizer step={currentStep} />
+            ) : (
+              <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
+            )}
 
-            <div className="bar-legend" aria-label="Color legend">
-              <span className="legend-item"><span className="legend-dot compare" /> Comparing</span>
-              <span className="legend-item"><span className="legend-dot pivot" /> Pivot / Mid</span>
-              <span className="legend-item"><span className="legend-dot swap" /> Swapping</span>
-              <span className="legend-item"><span className="legend-dot sorted" /> Sorted / Found</span>
-              <span className="legend-item"><span className="legend-dot active-range" /> Active Range</span>
-            </div>
+            {lesson.category === "Graphs" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" /> Visiting</span>
+                <span className="legend-item"><span className="legend-dot pivot" /> Active Node</span>
+                <span className="legend-item"><span className="legend-dot sorted" /> Visited</span>
+                <span className="legend-item"><span className="legend-dot path" /> Shortest Path</span>
+              </div>
+            ) : (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" /> Comparing</span>
+                <span className="legend-item"><span className="legend-dot pivot" /> Pivot / Mid</span>
+                <span className="legend-item"><span className="legend-dot swap" /> Swapping</span>
+                <span className="legend-item"><span className="legend-dot sorted" /> Sorted / Found</span>
+                <span className="legend-item"><span className="legend-dot active-range" /> Active Range</span>
+              </div>
+            )}
 
             <div className="controls" aria-label="Animation controls">
               <button
@@ -280,33 +303,61 @@ export function LessonLab({ slug }: { slug: string }) {
               </section>
             )}
 
-            <section>
-              <p className="eyebrow">Try your own input</p>
-              <div className="input-row">
-                <input
-                  value={input}
-                  onChange={(event) => {
-                    setInput(event.target.value);
-                    setInputError("");
-                  }}
-                  aria-describedby={inputError ? "input-error" : undefined}
-                  aria-invalid={Boolean(inputError)}
-                  aria-label="Array values"
-                />
-                <button type="button" onClick={applyInput}>
-                  Run
-                </button>
-              </div>
-              {inputError ? (
-                <p className="input-error" id="input-error">
-                  {inputError}
-                </p>
-              ) : (
+            {lesson.category === "Graphs" ? (
+              <section>
+                <p className="eyebrow">Select Start Node</p>
+                <div className="node-selector-row">
+                  {["A", "B", "C", "D", "E", "F"].map((node) => {
+                    const isSelected = values[0] === node.charCodeAt(0);
+                    return (
+                      <button
+                        key={node}
+                        type="button"
+                        className={`node-select-btn ${isSelected ? "selected" : ""}`}
+                        onClick={() => {
+                          setValues([node.charCodeAt(0)]);
+                          setStepIndex(0);
+                          setIsPlaying(false);
+                        }}
+                      >
+                        {node}
+                      </button>
+                    );
+                  })}
+                </div>
                 <p className="input-hint">
-                  Use 3-{INPUT_LIMIT} positive numbers separated by commas.
+                  Click a node to restart the graph traversal from that starting point.
                 </p>
-              )}
-            </section>
+              </section>
+            ) : (
+              <section>
+                <p className="eyebrow">Try your own input</p>
+                <div className="input-row">
+                  <input
+                    value={input}
+                    onChange={(event) => {
+                      setInput(event.target.value);
+                      setInputError("");
+                    }}
+                    aria-describedby={inputError ? "input-error" : undefined}
+                    aria-invalid={Boolean(inputError)}
+                    aria-label="Array values"
+                  />
+                  <button type="button" onClick={applyInput}>
+                    Run
+                  </button>
+                </div>
+                {inputError ? (
+                  <p className="input-error" id="input-error">
+                    {inputError}
+                  </p>
+                ) : (
+                  <p className="input-hint">
+                    Use 3-{INPUT_LIMIT} positive numbers separated by commas.
+                  </p>
+                )}
+              </section>
+            )}
 
             <ComplexityPanel lesson={lesson} />
             <CodeTrace activeLine={currentStep.codeLine} lines={lesson.codeLines} />
@@ -465,5 +516,171 @@ function CodeTrace({ activeLine, lines }: { activeLine?: number; lines: string[]
         ))}
       </pre>
     </section>
+  );
+}
+
+function GraphVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.graphState;
+  if (!state) return null;
+
+  return (
+    <div className="graph-stage">
+      <svg className="graph-svg" viewBox="0 0 640 360" width="100%" height="100%">
+        <defs>
+          <marker
+            id="arrow"
+            viewBox="0 0 10 10"
+            refX="20"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)" />
+          </marker>
+        </defs>
+        
+        {/* Draw Edges */}
+        {state.edges.map((edge, idx) => {
+          const fromNode = state.nodes.find((n) => n.id === edge.from);
+          const toNode = state.nodes.find((n) => n.id === edge.to);
+          if (!fromNode || !toNode) return null;
+
+          const midX = (fromNode.x + toNode.x) / 2;
+          const midY = (fromNode.y + toNode.y) / 2;
+
+          return (
+            <g key={`edge-${idx}`}>
+              <line
+                x1={fromNode.x}
+                y1={fromNode.y}
+                x2={toNode.x}
+                y2={toNode.y}
+                className={`graph-edge ${edge.state}`}
+              />
+              {edge.weight !== undefined && (
+                <g className="edge-weight-group">
+                  <rect
+                    x={midX - 12}
+                    y={midY - 9}
+                    width="24"
+                    height="18"
+                    rx="4"
+                    className="edge-weight-bg"
+                  />
+                  <text
+                    x={midX}
+                    y={midY + 4}
+                    textAnchor="middle"
+                    className="edge-weight-text"
+                  >
+                    {edge.weight}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+
+        {/* Draw Nodes */}
+        {state.nodes.map((node) => {
+          return (
+            <g key={node.id} className="graph-node-group">
+              {node.distance !== undefined && (
+                <g className="node-dist-badge">
+                  <rect
+                    x={node.x - 18}
+                    y={node.y - 38}
+                    width="36"
+                    height="14"
+                    rx="3"
+                    className="node-dist-bg"
+                  />
+                  <text
+                    x={node.x}
+                    y={node.y - 28}
+                    textAnchor="middle"
+                    className="node-dist-text"
+                  >
+                    {node.distance === 0 ? "0" : node.distance}
+                  </text>
+                </g>
+              )}
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="20"
+                className={`graph-node ${node.state}`}
+              />
+              <text
+                x={node.x}
+                y={node.y + 5}
+                textAnchor="middle"
+                className="graph-node-label"
+              >
+                {node.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Auxiliary Memory Visualizer Tracker Panels */}
+      <div className="structure-trackers">
+        {state.queue && (
+          <div className="structure-tracker">
+            <span className="tracker-label">FIFO Queue</span>
+            <div className="tracker-items queue-items">
+              <span className="queue-boundary">Front</span>
+              {state.queue.length === 0 ? (
+                <span className="empty-placeholder">Empty</span>
+              ) : (
+                state.queue.map((item, idx) => (
+                  <span key={`${item}-${idx}`} className="tracker-item queue-item">
+                    {item}
+                  </span>
+                ))
+              )}
+              <span className="queue-boundary">Back</span>
+            </div>
+          </div>
+        )}
+
+        {state.stack && (
+          <div className="structure-tracker">
+            <span className="tracker-label">Recursion Stack</span>
+            <div className="tracker-items stack-items">
+              {state.stack.length === 0 ? (
+                <span className="empty-placeholder">Empty</span>
+              ) : (
+                state.stack.map((item, idx) => (
+                  <span key={`${item}-${idx}`} className="tracker-item stack-item">
+                    {item}
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {state.priorityQueue && (
+          <div className="structure-tracker">
+            <span className="tracker-label">Min-Priority Queue</span>
+            <div className="tracker-items pq-items">
+              {state.priorityQueue.length === 0 ? (
+                <span className="empty-placeholder">Empty</span>
+              ) : (
+                state.priorityQueue.map((item, idx) => (
+                  <span key={`${item.node}-${idx}`} className="tracker-item pq-item">
+                    <strong>{item.node}</strong>
+                    <small>dist: {item.priority}</small>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
