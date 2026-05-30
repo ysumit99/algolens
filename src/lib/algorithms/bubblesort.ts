@@ -34,14 +34,22 @@ export function createBubbleSortSteps(input: number[]): AnimationStep[] {
 
     snapshot("New pass", `Starting pass ${pass + 1}. Compare adjacent pairs from index 0 to ${end}.`, {
       activeRange: [0, end],
-      codeLine: 2
+      codeLine: 2,
+      pointers: [
+        { index: 0, label: 'j', color: 'var(--blue)' },
+        { index: end, label: 'end', color: 'var(--muted)' }
+      ]
     });
 
     for (let j = 0; j < end; j++) {
       snapshot("Compare adjacent", `Compare ${values[j]} and ${values[j + 1]}.`, {
         activeRange: [0, end],
         compareIndices: [j, j + 1],
-        codeLine: 3
+        codeLine: 3,
+        pointers: [
+          { index: j, label: 'j', color: 'var(--blue)' },
+          { index: j + 1, label: 'j+1', color: 'var(--violet)' }
+        ]
       });
 
       if (values[j] > values[j + 1]) {
@@ -53,7 +61,11 @@ export function createBubbleSortSteps(input: number[]): AnimationStep[] {
         snapshot("Swap", `${values[j + 1]} > ${values[j]}, so swap them.`, {
           activeRange: [0, end],
           swapIndices: [j, j + 1],
-          codeLine: 4
+          codeLine: 4,
+          pointers: [
+            { index: j, label: 'j', color: 'var(--blue)' },
+            { index: j + 1, label: 'j+1', color: 'var(--violet)' }
+          ]
         });
       }
     }
@@ -61,7 +73,10 @@ export function createBubbleSortSteps(input: number[]): AnimationStep[] {
     sorted.add(end);
     snapshot("Pass complete", `Pass ${pass + 1} finished. ${values[end]} is now in its final position at index ${end}.`, {
       activeRange: [0, end - 1],
-      codeLine: 5
+      codeLine: 5,
+      pointers: [
+        { index: end, label: 'sorted', color: 'var(--green)' }
+      ]
     });
 
     if (!swapped) {

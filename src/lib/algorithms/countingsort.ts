@@ -38,7 +38,10 @@ export function createCountingSortSteps(input: number[]): AnimationStep[] {
     snapshot("Count element", `Increment count for value ${values[i]}. count[${values[i]}] is now ${count[values[i]]}.`, {
       activeRange: [0, n - 1],
       compareIndices: [i],
-      codeLine: 2
+      codeLine: 2,
+      pointers: [
+        { index: i, label: 'count', color: 'var(--blue)' }
+      ]
     });
   }
 
@@ -70,7 +73,11 @@ export function createCountingSortSteps(input: number[]): AnimationStep[] {
       activeRange: [0, n - 1],
       swapIndices: [i],
       pivotIndex: i,
-      codeLine: 5
+      codeLine: 5,
+      pointers: [
+        { index: i, label: 'place', color: 'var(--green)' },
+        { index: i, label: 'curr', color: 'var(--yellow)' }
+      ]
     });
   }
 

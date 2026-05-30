@@ -425,10 +425,10 @@ a {
 
 .bar-slot {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto 20px;
   align-items: end;
   height: 100%;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -437,6 +437,43 @@ a {
   text-align: center;
   font-size: 11px;
   font-weight: 600;
+}
+
+/* --- Pointer Tags ---------------------------------------- */
+.pointer-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pointer-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  border: 1.5px solid;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: pointerPop 200ms var(--ease-spring) both;
+}
+
+@keyframes pointerPop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .bar {

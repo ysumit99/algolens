@@ -10,4 +10,5 @@ export type AnimationStep = {
   pivotIndex?: number;
   codeLine?: number;
   metadata?: Record<string, string>;
+  pointers?: Array<{ index: number; label: string; color?: string }>;
 };

@@ -35,7 +35,15 @@ export function createQuickSortSteps(input: number[]): AnimationStep[] {
     snapshot(
       "Choose pivot",
       `Use ${pivot} as the pivot for the active range from index ${low} to ${high}.`,
-      { activeRange: [low, high], pivotIndex: high, codeLine: 3 }
+      {
+        activeRange: [low, high],
+        pivotIndex: high,
+        codeLine: 3,
+        pointers: [
+          { index: low, label: 'L', color: 'var(--muted)' },
+          { index: high, label: 'pivot', color: 'var(--yellow)' }
+        ]
+      }
     );
 
     for (let cursor = low; cursor < high; cursor += 1) {
@@ -46,7 +54,12 @@ export function createQuickSortSteps(input: number[]): AnimationStep[] {
           activeRange: [low, high],
           compareIndices: [cursor, high],
           pivotIndex: high,
-          codeLine: 3
+          codeLine: 3,
+          pointers: [
+            { index: cursor, label: 'j', color: 'var(--blue)' },
+            { index: high, label: 'pivot', color: 'var(--yellow)' },
+            ...(boundary >= low ? [{ index: boundary, label: 'bnd', color: 'var(--green)' }] : [])
+          ]
         }
       );
 
@@ -60,7 +73,12 @@ export function createQuickSortSteps(input: number[]): AnimationStep[] {
             activeRange: [low, high],
             swapIndices: [boundary, cursor],
             pivotIndex: high,
-            codeLine: 3
+            codeLine: 3,
+            pointers: [
+              { index: boundary, label: 'bnd', color: 'var(--green)' },
+              { index: cursor, label: 'j', color: 'var(--blue)' },
+              { index: high, label: 'pivot', color: 'var(--yellow)' }
+            ]
           }
         );
       }
@@ -75,7 +93,10 @@ export function createQuickSortSteps(input: number[]): AnimationStep[] {
         activeRange: [low, high],
         swapIndices: [boundary + 1, high],
         pivotIndex: boundary + 1,
-        codeLine: 3
+        codeLine: 3,
+        pointers: [
+          { index: boundary + 1, label: 'pivot', color: 'var(--yellow)' }
+        ]
       }
     );
 
@@ -88,7 +109,14 @@ export function createQuickSortSteps(input: number[]): AnimationStep[] {
       low < high
         ? `Quick Sort is working on the range from index ${low} to ${high}.`
         : `The range from index ${low} to ${high} has zero or one item, so it is already sorted.`,
-      { activeRange: [low, high], codeLine: low < high ? 3 : 2 }
+      {
+        activeRange: [low, high],
+        codeLine: low < high ? 3 : 2,
+        pointers: [
+          { index: low, label: 'low', color: 'var(--muted)' },
+          ...(low !== high ? [{ index: high, label: 'high', color: 'var(--muted)' }] : [])
+        ]
+      }
     );
 
     if (low >= high) {

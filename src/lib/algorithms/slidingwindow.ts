@@ -41,7 +41,8 @@ export function createSlidingWindowSteps(input: number[]): AnimationStep[] {
         "Window": `[${0}..${i}]`,
         "Window Sum": `${windowSum}`,
         "Max Sum": "—"
-      }
+      },
+      pointers: [{ index: i, label: "+", color: "var(--green)" }]
     });
   }
 
@@ -80,7 +81,11 @@ export function createSlidingWindowSteps(input: number[]): AnimationStep[] {
         "Window": `[${windowStart}..${windowEnd}]`,
         "Window Sum": `${windowSum}`,
         "Max Sum": `${maxSum}`
-      }
+      },
+      pointers: [
+        { index: i - k, label: "−", color: "var(--red)" },
+        { index: i, label: "+", color: "var(--green)" }
+      ]
     });
 
     if (windowSum > maxSum) {

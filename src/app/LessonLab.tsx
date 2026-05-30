@@ -381,6 +381,7 @@ function ArrayVisualizer({ step, showWindowBracket = false }: { step: AnimationS
       {step.values.map((value, index) => {
         const height = `${Math.max((value / max) * 100, 12)}%`;
         const state = getBarState(step, index);
+        const pointers = step.pointers?.filter((p) => p.index === index) ?? [];
 
         return (
           <div className="bar-slot" key={`${index}-${value}`}>
@@ -394,6 +395,20 @@ function ArrayVisualizer({ step, showWindowBracket = false }: { step: AnimationS
               <span>{value}</span>
             </div>
             <small>{index}</small>
+            <div className="pointer-zone">
+              {pointers.map((p) => (
+                <span
+                  className="pointer-tag"
+                  key={p.label}
+                  style={{
+                    borderColor: p.color || "var(--blue)",
+                    color: p.color || "var(--blue)"
+                  }}
+                >
+                  {p.label}
+                </span>
+              ))}
+            </div>
           </div>
         );
       })}

@@ -35,7 +35,10 @@ export function createInsertionSortSteps(input: number[]): AnimationStep[] {
     snapshot("Pick key", `Pick element ${key} at index ${i}. Find its correct position in the sorted portion [0..${i - 1}].`, {
       activeRange: [0, i],
       pivotIndex: i,
-      codeLine: 2
+      codeLine: 2,
+      pointers: [
+        { index: i, label: 'key', color: 'var(--yellow)' }
+      ]
     });
 
     let j = i - 1;
@@ -45,7 +48,11 @@ export function createInsertionSortSteps(input: number[]): AnimationStep[] {
         activeRange: [0, i],
         compareIndices: [j, j + 1],
         pivotIndex: j + 1,
-        codeLine: 4
+        codeLine: 4,
+        pointers: [
+          { index: j, label: 'j', color: 'var(--blue)' },
+          { index: j + 1, label: 'key', color: 'var(--yellow)' }
+        ]
       });
 
       values[j + 1] = values[j];
@@ -54,7 +61,11 @@ export function createInsertionSortSteps(input: number[]): AnimationStep[] {
         activeRange: [0, i],
         swapIndices: [j + 1],
         pivotIndex: j,
-        codeLine: 4
+        codeLine: 4,
+        pointers: [
+          { index: j + 1, label: 'j+1', color: 'var(--red)' },
+          { index: j, label: 'j', color: 'var(--blue)' }
+        ]
       });
 
       j--;
@@ -66,7 +77,10 @@ export function createInsertionSortSteps(input: number[]): AnimationStep[] {
     snapshot("Insert key", `Place ${key} at index ${j + 1}. The sorted portion now spans [0..${i}].`, {
       activeRange: [0, i],
       swapIndices: [j + 1],
-      codeLine: 5
+      codeLine: 5,
+      pointers: [
+        { index: j + 1, label: 'insert', color: 'var(--green)' }
+      ]
     });
   }
 

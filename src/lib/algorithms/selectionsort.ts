@@ -34,7 +34,11 @@ export function createSelectionSortSteps(input: number[]): AnimationStep[] {
     snapshot("Scan for minimum", `Starting from index ${i}, scan the unsorted range [${i}..${n - 1}] for the smallest element.`, {
       activeRange: [i, n - 1],
       pivotIndex: i,
-      codeLine: 2
+      codeLine: 2,
+      pointers: [
+        { index: i, label: 'i', color: 'var(--green)' },
+        { index: minIndex, label: 'min', color: 'var(--yellow)' }
+      ]
     });
 
     for (let j = i + 1; j < n; j++) {
@@ -42,7 +46,11 @@ export function createSelectionSortSteps(input: number[]): AnimationStep[] {
         activeRange: [i, n - 1],
         compareIndices: [j, minIndex],
         pivotIndex: minIndex,
-        codeLine: 4
+        codeLine: 4,
+        pointers: [
+          { index: j, label: 'scan', color: 'var(--blue)' },
+          { index: minIndex, label: 'min', color: 'var(--yellow)' }
+        ]
       });
 
       if (values[j] < values[minIndex]) {
@@ -50,7 +58,11 @@ export function createSelectionSortSteps(input: number[]): AnimationStep[] {
         snapshot("New minimum", `${values[minIndex]} is the new minimum found at index ${minIndex}.`, {
           activeRange: [i, n - 1],
           pivotIndex: minIndex,
-          codeLine: 4
+          codeLine: 4,
+          pointers: [
+            { index: i, label: 'i', color: 'var(--green)' },
+            { index: minIndex, label: 'min', color: 'var(--yellow)' }
+          ]
         });
       }
     }
@@ -63,14 +75,21 @@ export function createSelectionSortSteps(input: number[]): AnimationStep[] {
       snapshot("Swap to front", `Swap minimum ${values[i]} from index ${minIndex} to index ${i}.`, {
         activeRange: [i, n - 1],
         swapIndices: [i, minIndex],
-        codeLine: 5
+        codeLine: 5,
+        pointers: [
+          { index: i, label: 'i', color: 'var(--green)' },
+          { index: minIndex, label: 'min', color: 'var(--yellow)' }
+        ]
       });
     }
 
     sorted.add(i);
     snapshot("Position locked", `${values[i]} is now in its final sorted position at index ${i}.`, {
       activeRange: [i + 1, n - 1],
-      codeLine: 6
+      codeLine: 6,
+      pointers: [
+        { index: i, label: 'i', color: 'var(--green)' }
+      ]
     });
   }
 

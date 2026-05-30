@@ -28,7 +28,11 @@ export function createBinarySearchSteps(input: number[]): AnimationStep[] {
   snapshot("Start", `Search for target ${target} in the sorted array. Each step halves the search range.`, {
     activeRange: [0, values.length - 1],
     codeLine: 1,
-    metadata: { "Target": `${target}`, "Low": "0", "High": `${values.length - 1}`, "Range Size": `${values.length}` }
+    metadata: { "Target": `${target}`, "Low": "0", "High": `${values.length - 1}`, "Range Size": `${values.length}` },
+    pointers: [
+      { index: 0, label: "low", color: "var(--muted)" },
+      { index: values.length - 1, label: "high", color: "var(--muted)" }
+    ]
   });
 
   let low = 0;
@@ -49,7 +53,12 @@ export function createBinarySearchSteps(input: number[]): AnimationStep[] {
         "High": `${high}`,
         "Mid": `${mid} → ${values[mid]}`,
         "Range Size": `${high - low + 1}`
-      }
+      },
+      pointers: [
+        { index: low, label: "low", color: "var(--muted)" },
+        { index: mid, label: "mid", color: "var(--yellow)" },
+        { index: high, label: "high", color: "var(--muted)" }
+      ]
     });
 
     if (values[mid] === target) {
@@ -63,7 +72,8 @@ export function createBinarySearchSteps(input: number[]): AnimationStep[] {
           "Found At": `index ${mid}`,
           "Iterations": `${iteration}`,
           "Result": "Found ✨"
-        }
+        },
+        pointers: [{ index: mid, label: "found", color: "var(--green)" }]
       });
       break;
     } else if (values[mid] < target) {
@@ -76,7 +86,12 @@ export function createBinarySearchSteps(input: number[]): AnimationStep[] {
           "arr[mid]": `${values[mid]} < ${target}`,
           "New Low": `${mid + 1}`,
           "Eliminated": `${mid - low + 1} elements`
-        }
+        },
+        pointers: [
+          { index: low, label: "low", color: "var(--muted)" },
+          { index: mid, label: "mid", color: "var(--red)" },
+          { index: high, label: "high", color: "var(--muted)" }
+        ]
       });
       low = mid + 1;
     } else {
@@ -89,7 +104,12 @@ export function createBinarySearchSteps(input: number[]): AnimationStep[] {
           "arr[mid]": `${values[mid]} > ${target}`,
           "New High": `${mid - 1}`,
           "Eliminated": `${high - mid + 1} elements`
-        }
+        },
+        pointers: [
+          { index: low, label: "low", color: "var(--muted)" },
+          { index: mid, label: "mid", color: "var(--red)" },
+          { index: high, label: "high", color: "var(--muted)" }
+        ]
       });
       high = mid - 1;
     }

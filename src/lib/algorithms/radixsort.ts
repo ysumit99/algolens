@@ -52,7 +52,10 @@ export function createRadixSortSteps(input: number[]): AnimationStep[] {
       snapshot("Extract digit", `Element ${values[i]}: ${digitLabel} digit is ${digit}.`, {
         activeRange: [0, n - 1],
         compareIndices: [i],
-        codeLine: 3
+        codeLine: 3,
+        pointers: [
+          { index: i, label: 'curr', color: 'var(--blue)' }
+        ]
       });
     }
 
@@ -76,7 +79,10 @@ export function createRadixSortSteps(input: number[]): AnimationStep[] {
       snapshot("Place element", `Place ${values[i]} (${digitLabel} digit ${digit}) at output position ${pos}.`, {
         activeRange: [0, n - 1],
         swapIndices: [i],
-        codeLine: 5
+        codeLine: 5,
+        pointers: [
+          { index: i, label: 'place', color: 'var(--green)' }
+        ]
       });
     }
 

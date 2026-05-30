@@ -31,7 +31,15 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
     snapshot(
       "Merge ranges",
       `Merge the sorted ranges ${left}-${middle} and ${middle + 1}-${right}.`,
-      { activeRange: [left, right], codeLine: 6 }
+      {
+        activeRange: [left, right],
+        codeLine: 6,
+        pointers: [
+          { index: left, label: 'L', color: 'var(--blue)' },
+          { index: middle + 1, label: 'R', color: 'var(--violet)' },
+          { index: left, label: 'write', color: 'var(--green)' }
+        ]
+      }
     );
 
     while (leftCursor < leftValues.length && rightCursor < rightValues.length) {
@@ -44,7 +52,12 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
         {
           activeRange: [left, right],
           compareIndices: [leftIndex, rightIndex],
-          codeLine: 6
+          codeLine: 6,
+          pointers: [
+            { index: leftIndex, label: 'L', color: 'var(--blue)' },
+            { index: rightIndex, label: 'R', color: 'var(--violet)' },
+            { index: writeIndex, label: 'write', color: 'var(--green)' }
+          ]
         }
       );
 
@@ -59,7 +72,10 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
       snapshot("Write merged value", `Index ${writeIndex} now holds ${values[writeIndex]}.`, {
         activeRange: [left, right],
         swapIndices: [writeIndex],
-        codeLine: 6
+        codeLine: 6,
+        pointers: [
+          { index: writeIndex, label: 'write', color: 'var(--green)' }
+        ]
       });
       writeIndex += 1;
     }
@@ -69,7 +85,11 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
       snapshot("Copy remainder", `Copy ${values[writeIndex]} from the left range.`, {
         activeRange: [left, right],
         swapIndices: [writeIndex],
-        codeLine: 6
+        codeLine: 6,
+        pointers: [
+          { index: writeIndex, label: 'write', color: 'var(--green)' },
+          { index: left + leftCursor, label: 'L', color: 'var(--blue)' }
+        ]
       });
       leftCursor += 1;
       writeIndex += 1;
@@ -80,7 +100,11 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
       snapshot("Copy remainder", `Copy ${values[writeIndex]} from the right range.`, {
         activeRange: [left, right],
         swapIndices: [writeIndex],
-        codeLine: 6
+        codeLine: 6,
+        pointers: [
+          { index: writeIndex, label: 'write', color: 'var(--green)' },
+          { index: middle + 1 + rightCursor, label: 'R', color: 'var(--violet)' }
+        ]
       });
       rightCursor += 1;
       writeIndex += 1;
@@ -101,7 +125,11 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
         : `The range at index ${left} has one item, so it is already sorted.`,
       {
         activeRange: [left, right],
-        codeLine: left < right ? 2 : 1
+        codeLine: left < right ? 2 : 1,
+        pointers: [
+          { index: left, label: 'L', color: 'var(--muted)' },
+          ...(left !== right ? [{ index: right, label: 'R', color: 'var(--muted)' }] : [])
+        ]
       }
     );
 
@@ -112,7 +140,12 @@ export function createMergeSortSteps(input: number[]): AnimationStep[] {
     const middle = Math.floor((left + right) / 2);
     snapshot("Split range", `Divide at index ${middle}: left ${left}-${middle}, right ${middle + 1}-${right}.`, {
       activeRange: [left, right],
-      codeLine: 2
+      codeLine: 2,
+      pointers: [
+        { index: left, label: 'L', color: 'var(--muted)' },
+        { index: middle, label: 'mid', color: 'var(--yellow)' },
+        { index: right, label: 'R', color: 'var(--muted)' }
+      ]
     });
 
     mergeSort(left, middle);

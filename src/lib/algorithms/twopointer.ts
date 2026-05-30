@@ -5,7 +5,6 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
   const steps: AnimationStep[] = [];
   const n = values.length;
 
-  // Pick a target sum that is guaranteed to have a pair
   const leftTarget = Math.floor(n / 3);
   const rightTarget = Math.floor(n * 2 / 3);
   const target = values[leftTarget] + values[rightTarget];
@@ -30,7 +29,11 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
   snapshot("Start", `Find two numbers in the sorted array that sum to ${target}. Place one pointer at the start and one at the end, then converge.`, {
     activeRange: [0, n - 1],
     codeLine: 1,
-    metadata: { "Target Sum": `${target}`, "Left →": `idx 0 = ${values[0]}`, "← Right": `idx ${n - 1} = ${values[n - 1]}` }
+    metadata: { "Target Sum": `${target}`, "Left →": `idx 0 = ${values[0]}`, "← Right": `idx ${n - 1} = ${values[n - 1]}` },
+    pointers: [
+      { index: 0, label: "L →", color: "var(--blue)" },
+      { index: n - 1, label: "← R", color: "var(--violet)" }
+    ]
   });
 
   let left = 0;
@@ -49,7 +52,11 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
         "Current Sum": `${sum}`,
         "Target Sum": `${target}`,
         "Comparison": sum === target ? "= ✓" : sum < target ? `${sum} < ${target}` : `${sum} > ${target}`
-      }
+      },
+      pointers: [
+        { index: left, label: "L →", color: "var(--blue)" },
+        { index: right, label: "← R", color: "var(--violet)" }
+      ]
     });
 
     if (sum === target) {
@@ -61,7 +68,11 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
           "Left →": `idx ${left} = ${values[left]}`,
           "← Right": `idx ${right} = ${values[right]}`,
           "Sum": `${values[left]} + ${values[right]} = ${target} ✨`
-        }
+        },
+        pointers: [
+          { index: left, label: "L ✓", color: "var(--green)" },
+          { index: right, label: "R ✓", color: "var(--green)" }
+        ]
       });
       break;
     } else if (sum < target) {
@@ -73,7 +84,11 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
           "Left →": `idx ${left} → ${left + 1}`,
           "← Right": `idx ${right} = ${values[right]}`,
           "Why": `${sum} < ${target}, need larger`
-        }
+        },
+        pointers: [
+          { index: left, label: "L →→", color: "var(--red)" },
+          { index: right, label: "← R", color: "var(--violet)" }
+        ]
       });
       left++;
     } else {
@@ -85,7 +100,11 @@ export function createTwoPointerSteps(input: number[]): AnimationStep[] {
           "Left →": `idx ${left} = ${values[left]}`,
           "← Right": `idx ${right} → ${right - 1}`,
           "Why": `${sum} > ${target}, need smaller`
-        }
+        },
+        pointers: [
+          { index: left, label: "L →", color: "var(--blue)" },
+          { index: right, label: "←← R", color: "var(--red)" }
+        ]
       });
       right--;
     }
