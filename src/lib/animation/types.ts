@@ -22,6 +22,26 @@ export type GraphState = {
   priorityQueue?: Array<{ node: string; priority: number | string }>;
 };
 
+export type TreeNode = {
+  id: string;
+  value: number;
+  x: number;
+  y: number;
+  state: "default" | "comparing" | "active" | "matched" | "inserted";
+};
+
+export type TreeEdge = {
+  from: string;
+  to: string;
+  state: "default" | "active";
+};
+
+export type TreeState = {
+  nodes: TreeNode[];
+  edges: TreeEdge[];
+  traversalOutput?: number[];
+};
+
 export type AnimationStep = {
   id: string;
   title: string;
@@ -36,4 +56,5 @@ export type AnimationStep = {
   metadata?: Record<string, string>;
   pointers?: Array<{ index: number; label: string; color?: string }>;
   graphState?: GraphState;
+  treeState?: TreeState;
 };

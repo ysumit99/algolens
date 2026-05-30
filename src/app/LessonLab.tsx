@@ -16,6 +16,7 @@ export function LessonLab({ slug }: { slug: string }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(700);
+  const [treeInput, setTreeInput] = useState("");
 
   if (!lesson) {
     throw new Error(`Unknown lesson: ${slug}`);
@@ -23,13 +24,41 @@ export function LessonLab({ slug }: { slug: string }) {
 
   // Reset values when switching lessons to match the category structure
   useEffect(() => {
-    const nextValues = lesson.category === "Graphs" ? [65] : DEFAULT_VALUES;
+    const nextValues = 
+      lesson.category === "Graphs" 
+        ? [65] 
+        : lesson.slug === "bst-insert" 
+        ? [28, 14, 42, 7, 21, 35] 
+        : lesson.slug === "traversals" 
+        ? [2, 32, 16, 48, 8, 24, 40, 56]
+        : DEFAULT_VALUES;
     setValues(nextValues);
     setInput(nextValues.join(", "));
     setInputError("");
     setStepIndex(0);
     setIsPlaying(false);
   }, [lesson]);
+
+  function handleTreeInsert() {
+    const val = parseInt(treeInput.trim());
+    if (isNaN(val) || val <= 0 || val > 99) {
+      setInputError("Enter a number between 1 and 99.");
+      return;
+    }
+    if (values.includes(val)) {
+      setInputError("This key is already in the BST.");
+      return;
+    }
+    if (values.length >= 10) {
+      setInputError("Tree size limit reached (max 10 elements).");
+      return;
+    }
+    setInputError("");
+    setValues([...values, val]);
+    setStepIndex(0);
+    setIsPlaying(true);
+    setTreeInput("");
+  }
 
   const steps = useMemo(() => lesson.createSteps(values), [lesson, values]);
   const currentStep = steps[stepIndex] ?? steps[0];
@@ -202,6 +231,8 @@ export function LessonLab({ slug }: { slug: string }) {
 
             {lesson.category === "Graphs" ? (
               <GraphVisualizer step={currentStep} />
+            ) : lesson.category === "Trees" ? (
+              <TreeVisualizer step={currentStep} />
             ) : (
               <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
             )}
@@ -212,6 +243,13 @@ export function LessonLab({ slug }: { slug: string }) {
                 <span className="legend-item"><span className="legend-dot pivot" /> Active Node</span>
                 <span className="legend-item"><span className="legend-dot sorted" /> Visited</span>
                 <span className="legend-item"><span className="legend-dot path" /> Shortest Path</span>
+              </div>
+            ) : lesson.category === "Trees" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" /> Comparing Node</span>
+                <span className="legend-item"><span className="legend-dot pivot" /> Active / Traversed</span>
+                <span className="legend-item"><span className="legend-dot sorted" /> Node Inserted</span>
+                <span className="legend-item"><span className="legend-dot matched" /> Duplicate / Match</span>
               </div>
             ) : (
               <div className="bar-legend" aria-label="Color legend">
@@ -329,6 +367,64 @@ export function LessonLab({ slug }: { slug: string }) {
                   Click a node to restart the graph traversal from that starting point.
                 </p>
               </section>
+            ) : lesson.category === "Trees" ? (
+              lesson.slug === "bst-insert" ? (
+                <section>
+                  <p className="eyebrow">Interactive Node Insertion</p>
+                  <div className="input-row">
+                    <input
+                      value={treeInput}
+                      onChange={(event) => {
+                        setTreeInput(event.target.value);
+                        setInputError("");
+                      }}
+                      placeholder="e.g. 15"
+                      aria-label="Tree node value"
+                    />
+                    <button type="button" onClick={handleTreeInsert}>
+                      Insert
+                    </button>
+                  </div>
+                  {inputError ? (
+                    <p className="input-error">{inputError}</p>
+                  ) : (
+                    <p className="input-hint">
+                      Insert a positive integer (1-99) to animate its placement in the tree.
+                    </p>
+                  )}
+                </section>
+              ) : (
+                <section>
+                  <p className="eyebrow">Select Traversal Type</p>
+                  <div className="node-selector-row">
+                    {[
+                      { label: "Preorder", val: 1 },
+                      { label: "Inorder", val: 2 },
+                      { label: "Postorder", val: 3 }
+                    ].map((type) => {
+                      const isSelected = values[0] === type.val;
+                      return (
+                        <button
+                          key={type.val}
+                          type="button"
+                          className={`node-select-btn traversal-btn ${isSelected ? "selected" : ""}`}
+                          onClick={() => {
+                            const bstPart = values.slice(1);
+                            setValues([type.val, ...bstPart]);
+                            setStepIndex(0);
+                            setIsPlaying(false);
+                          }}
+                        >
+                          {type.label[0]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="input-hint">
+                    Choose Preorder (Root-L-R), Inorder (L-Root-R), or Postorder (L-R-Root).
+                  </p>
+                </section>
+              )
             ) : (
               <section>
                 <p className="eyebrow">Try your own input</p>
@@ -681,6 +777,75 @@ function GraphVisualizer({ step }: { step: AnimationStep }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function TreeVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.treeState;
+  if (!state) return null;
+
+  return (
+    <div className="tree-stage">
+      <svg className="tree-svg" viewBox="0 0 640 360" width="100%" height="100%">
+        {/* Draw Edges */}
+        {state.edges.map((edge, idx) => {
+          const fromNode = state.nodes.find((n) => n.id === edge.from);
+          const toNode = state.nodes.find((n) => n.id === edge.to);
+          if (!fromNode || !toNode) return null;
+
+          return (
+            <line
+              key={`edge-${idx}`}
+              x1={fromNode.x}
+              y1={fromNode.y}
+              x2={toNode.x}
+              y2={toNode.y}
+              className={`tree-edge ${edge.state}`}
+            />
+          );
+        })}
+
+        {/* Draw Nodes */}
+        {state.nodes.map((node) => {
+          return (
+            <g key={node.id} className="tree-node-group">
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="18"
+                className={`tree-node ${node.state}`}
+              />
+              <text
+                x={node.x}
+                y={node.y + 4}
+                textAnchor="middle"
+                className="tree-node-label"
+              >
+                {node.value}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Traversal Output Tracker */}
+      {state.traversalOutput !== undefined && (
+        <div className="traversal-output-panel">
+          <span className="traversal-output-label">Traversal Output Trace</span>
+          <div className="traversal-output-list">
+            {state.traversalOutput.length === 0 ? (
+              <span className="empty-placeholder">Empty</span>
+            ) : (
+              state.traversalOutput.map((item, idx) => (
+                <span key={`${item}-${idx}`} className="traversal-output-item">
+                  {item}
+                </span>
+              ))
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -14,6 +14,8 @@ import { createTwoPointerSteps } from "@/lib/algorithms/twopointer";
 import { createBFSSteps } from "@/lib/algorithms/bfs";
 import { createDFSSteps } from "@/lib/algorithms/dfs";
 import { createDijkstraSteps } from "@/lib/algorithms/dijkstra";
+import { createBSTSteps } from "@/lib/algorithms/bst";
+import { createTreeTraversalSteps } from "@/lib/algorithms/treeTraversals";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -491,12 +493,67 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createDijkstraSteps
+  },
+  {
+    slug: "bst-insert",
+    href: "/trees/bst",
+    name: "BST Insertion & Search",
+    category: "Trees",
+    status: "Live",
+    eyebrow: "Trees lab",
+    title: "BST Node Insertion Flow",
+    panelTitle: "BST Insert",
+    complexity: {
+      average: "O(log n)",
+      worst: "O(n)",
+      space: "O(h)",
+      stable: "No"
+    },
+    codeLines: [
+      "function insert(node, key) {",
+      "  if (node === null) return new Node(key);",
+      "  if (key < node.value)",
+      "    node.left = insert(node.left, key);",
+      "  else if (key > node.value)",
+      "    node.right = insert(node.right, key);",
+      "  return node;",
+      "}"
+    ],
+    createSteps: createBSTSteps
+  },
+  {
+    slug: "traversals",
+    href: "/trees/traversals",
+    name: "Binary Tree Traversals",
+    category: "Trees",
+    status: "Live",
+    eyebrow: "Trees lab",
+    title: "DFS Pre/In/Postorder Traversals",
+    panelTitle: "Traversals",
+    complexity: {
+      average: "O(n)",
+      worst: "O(n)",
+      space: "O(h)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function traverse(node) {",
+      "  if (node === null) return;",
+      "  // Preorder: visit(node)",
+      "  traverse(node.left);",
+      "  // Inorder: visit(node)",
+      "  traverse(node.right);",
+      "  // Postorder: visit(node)",
+      "}"
+    ],
+    createSteps: createTreeTraversalSteps
   }
 ];
 
 const sortingLessons = lessons.filter((l) => l.category === "Sorting");
 const searchingLessons = lessons.filter((l) => l.category === "Searching");
 const graphLessons = lessons.filter((l) => l.category === "Graphs");
+const treeLessons = lessons.filter((l) => l.category === "Trees");
 
 export const topicGroups = [
   {
@@ -528,12 +585,12 @@ export const topicGroups = [
   },
   {
     label: "Trees",
-    status: "Planned",
-    items: [
-      { label: "BST Insert", href: "#", slug: "bst-insert" },
-      { label: "Traversals", href: "#", slug: "traversals" },
-      { label: "Balancing", href: "#", slug: "balancing" }
-    ]
+    status: "Live",
+    items: treeLessons.map((lesson) => ({
+      label: lesson.name,
+      href: lesson.href,
+      slug: lesson.slug
+    }))
   },
   {
     label: "System Design",
