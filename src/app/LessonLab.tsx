@@ -25,6 +25,7 @@ export function LessonLab({ slug }: { slug: string }) {
 
   const [isMuted, setIsMuted] = useState(false);
   const [theme, setTheme] = useState("obsidian");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Load sound and theme preferences on mount
   useEffect(() => {
@@ -277,86 +278,107 @@ export function LessonLab({ slug }: { slug: string }) {
   return (
     <main className="app-shell">
       <aside className="sidebar" aria-label="Topic navigation">
-        <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">⬡</span>
-          <div>
-            <p>AlgoLens</p>
-            <span>Visual learning lab</span>
-          </div>
-        </Link>
-
-        <div className="sidebar-settings" style={{ padding: "0 16px 16px 16px", borderBottom: "1px solid var(--line)", marginBottom: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div>
-            <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "6px" }}>Visual Palette</label>
-            <select
-              className="algo-select"
-              style={{ width: "100%", height: "36px", padding: "0 10px", fontSize: "13px" }}
-              value={theme}
-              onChange={(e) => handleThemeChange(e.target.value)}
-              aria-label="Select theme"
-            >
-              <option value="obsidian">Classic Obsidian</option>
-              <option value="emerald">Emerald Glass</option>
-              <option value="amethyst">Amethyst Space</option>
-            </select>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ fontSize: "12px", color: "var(--soft)", fontWeight: 600 }}>Sensory Sound</span>
-            <button
-              type="button"
-              onClick={handleMuteToggle}
-              style={{
-                height: "32px",
-                minHeight: "32px",
-                padding: "0 12px",
-                fontSize: "11px",
-                fontWeight: 700,
-                borderColor: isMuted ? "rgba(255,107,107,0.3)" : "rgba(61,232,160,0.3)",
-                color: isMuted ? "var(--red)" : "var(--green)",
-                background: isMuted ? "var(--red-dim)" : "var(--green-dim)"
-              }}
-              aria-label={isMuted ? "Unmute sound effects" : "Mute sound effects"}
-            >
-              {isMuted ? "🔇 Muted" : "🔊 Sound On"}
-            </button>
-          </div>
+        <div className="sidebar-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+          <Link className="brand" href="/">
+            <span className="brand-mark" aria-hidden="true">⬡</span>
+            <div>
+              <p>AlgoLens</p>
+              <span>Visual learning lab</span>
+            </div>
+          </Link>
+          <button
+            type="button"
+            className="menu-toggle-btn"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            style={{
+              display: "none",
+              height: "36px",
+              minHeight: "36px",
+              padding: "0 12px",
+              borderRadius: "6px",
+              fontSize: "13px",
+              fontWeight: 800
+            }}
+          >
+            {isMenuOpen ? "✕ Close" : "☰ Menu"}
+          </button>
         </div>
 
-        <nav className="topic-list">
-          <section className="topic-group">
-            <div className="topic-heading">
-              <h2>Dashboard</h2>
+        <div className={`sidebar-collapsible ${isMenuOpen ? "open" : ""}`} style={{ width: "100%", display: "flex", flexDirection: "column" }}>
+          <div className="sidebar-settings" style={{ borderBottom: "1px solid var(--line)", paddingBottom: "16px", marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <div>
+              <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "6px" }}>Visual Palette</label>
+              <select
+                className="algo-select"
+                style={{ width: "100%", height: "36px", padding: "0 10px", fontSize: "13px" }}
+                value={theme}
+                onChange={(e) => handleThemeChange(e.target.value)}
+                aria-label="Select theme"
+              >
+                <option value="obsidian">Classic Obsidian</option>
+                <option value="emerald">Emerald Glass</option>
+                <option value="amethyst">Amethyst Space</option>
+              </select>
             </div>
-            <Link className="topic" href="/compare">
-              Comparison View
-            </Link>
-          </section>
 
-          {topicGroups.map((topic) => (
-            <section key={topic.label} className="topic-group">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontSize: "12px", color: "var(--soft)", fontWeight: 600 }}>Sensory Sound</span>
+              <button
+                type="button"
+                onClick={handleMuteToggle}
+                style={{
+                  height: "32px",
+                  minHeight: "32px",
+                  padding: "0 12px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  borderColor: isMuted ? "rgba(255,107,107,0.3)" : "rgba(61,232,160,0.3)",
+                  color: isMuted ? "var(--red)" : "var(--green)",
+                  background: isMuted ? "var(--red-dim)" : "var(--green-dim)"
+                }}
+                aria-label={isMuted ? "Unmute sound effects" : "Mute sound effects"}
+              >
+                {isMuted ? "🔇 Muted" : "🔊 Sound On"}
+              </button>
+            </div>
+          </div>
+
+          <nav className="topic-list" style={{ marginTop: "16px" }}>
+            <section className="topic-group">
               <div className="topic-heading">
-                <h2>{topic.label}</h2>
-                <span>{topic.status}</span>
+                <h2>Dashboard</h2>
               </div>
-              {topic.items.map((item) =>
-                item.href === "#" ? (
-                  <button className="topic" key={item.slug} type="button" disabled>
-                    {item.label}
-                  </button>
-                ) : (
-                  <Link
-                    className={item.slug === lesson.slug ? "topic active" : "topic"}
-                    href={item.href}
-                    key={item.slug}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              )}
+              <Link className="topic" href="/compare">
+                Comparison View
+              </Link>
             </section>
-          ))}
-        </nav>
+
+            {topicGroups.map((topic) => (
+              <section key={topic.label} className="topic-group">
+                <div className="topic-heading">
+                  <h2>{topic.label}</h2>
+                  <span>{topic.status}</span>
+                </div>
+                {topic.items.map((item) =>
+                  item.href === "#" ? (
+                    <button className="topic" key={item.slug} type="button" disabled>
+                      {item.label}
+                    </button>
+                  ) : (
+                    <Link
+                      className={item.slug === lesson.slug ? "topic active" : "topic"}
+                      href={item.href}
+                      key={item.slug}
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                )}
+              </section>
+            ))}
+          </nav>
+        </div>
       </aside>
 
       <section className="workspace">

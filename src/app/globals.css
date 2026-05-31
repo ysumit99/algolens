@@ -2321,35 +2321,45 @@ td {
     top: 0;
     z-index: 100;
     backdrop-filter: blur(16px);
-    background: rgba(11, 13, 16, 0.85);
+    background: rgba(11, 13, 16, 0.9);
   }
 
-  /* Make topic lists scroll horizontally on mobile header */
+  .menu-toggle-btn {
+    display: block !important;
+    background: var(--panel-strong);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+
+  .sidebar-collapsible {
+    display: none !important;
+  }
+
+  .sidebar-collapsible.open {
+    display: flex !important;
+  }
+
+  /* Make topic lists scroll vertically inside the opened drawer */
   .topic-list {
     display: flex !important;
-    flex-direction: row !important;
+    flex-direction: column !important;
     gap: 16px !important;
-    overflow-x: auto !important;
-    padding-bottom: 8px !important;
-    margin-top: 8px !important;
+    max-height: 380px;
+    overflow-y: auto !important;
+    margin-top: 16px !important;
+    padding-bottom: 12px !important;
   }
 
   .topic-group {
-    flex-shrink: 0;
-    margin-bottom: 0 !important;
+    margin-bottom: 16px !important;
   }
 
   .sidebar-settings {
-    border-bottom: none !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
-    flex-direction: row !important;
-    align-items: center;
-    gap: 16px !important;
-  }
-
-  .sidebar-settings > div {
-    flex: 1;
+    border-bottom: 1px solid var(--line) !important;
+    padding-bottom: 16px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
   }
 
   .workspace {
@@ -2368,11 +2378,6 @@ td {
 @media (max-width: 480px) {
   .lru-hashmap-grid {
     grid-template-columns: repeat(3, 1fr) !important;
-  }
-
-  .sidebar-settings {
-    flex-direction: column !important;
-    align-items: stretch !important;
   }
 
   .hero-metrics {
