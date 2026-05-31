@@ -22,18 +22,22 @@ Reading pseudocode isn't enough. AlgoLens lets you **watch** algorithms execute 
 
 ---
 
+**[🚀 See AlgoLens in Action →](https://algolens-cyan.vercel.app/)**
+
+---
+
 ## Features
 
 ### Live Modules (25+ Interactive Labs)
 
-| Category | Modules | Highlights |
-|----------|---------|------------|
-| **Sorting** | Quick Sort, Merge Sort, Bubble Sort, Insertion Sort, Selection Sort, Heap Sort, Radix Sort, Counting Sort | Partition flows, recursive merges, sifting, bucketing, and digit counting |
-| **Searching** | Binary Search, Linear Search, Interpolation Search, Two Pointer, Sliding Window | Boundary convergence, probing calculations, expansion/contraction, and intervals |
-| **Graphs** | BFS, DFS, Dijkstra's Algorithm | Queue boundaries, stack backtracking, priority queues, and shortest paths |
-| **Trees** | BST Operations, Tree Traversals, Trie | Root branching, Pre/In/Post traversals, character prefixes, and match logs |
-| **Dynamic Programming** | Fibonacci (Memo/Tab), Longest Common Subsequence | Call tree branches, 1D/2D table fills, backtracking optimal paths |
-| **System Design** | LRU Cache, Consistent Hashing | DLL recency, O(1) HashMap pointers, circular hashing ring, and clockwise routes |
+| Category                | Modules                                                                                                   | Highlights                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Sorting**             | Quick Sort, Merge Sort, Bubble Sort, Insertion Sort, Selection Sort, Heap Sort, Radix Sort, Counting Sort | Partition flows, recursive merges, sifting, bucketing, and digit counting        |
+| **Searching**           | Binary Search, Linear Search, Interpolation Search, Two Pointer, Sliding Window                           | Boundary convergence, probing calculations, expansion/contraction, and intervals |
+| **Graphs**              | BFS, DFS, Dijkstra's Algorithm                                                                            | Queue boundaries, stack backtracking, priority queues, and shortest paths        |
+| **Trees**               | BST Operations, Tree Traversals, Trie                                                                     | Root branching, Pre/In/Post traversals, character prefixes, and match logs       |
+| **Dynamic Programming** | Fibonacci (Memo/Tab), Longest Common Subsequence                                                          | Call tree branches, 1D/2D table fills, backtracking optimal paths                |
+| **System Design**       | LRU Cache, Consistent Hashing                                                                             | DLL recency, O(1) HashMap pointers, circular hashing ring, and clockwise routes  |
 
 ### Core Capabilities
 
@@ -88,14 +92,14 @@ npm start
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
-| Language | TypeScript 6 |
-| UI | React 19 |
-| Styling | Vanilla CSS (custom properties, animations, glassmorphism) |
-| Fonts | Google Fonts — Inter |
-| Linting | ESLint 9 |
+| Layer     | Technology                                                 |
+| --------- | ---------------------------------------------------------- |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router, Turbopack)  |
+| Language  | TypeScript 6                                               |
+| UI        | React 19                                                   |
+| Styling   | Vanilla CSS (custom properties, animations, glassmorphism) |
+| Fonts     | Google Fonts — Inter                                       |
+| Linting   | ESLint 9                                                   |
 
 No external animation libraries, charting frameworks, or CSS preprocessors — everything is built from scratch for full control and zero bloat.
 
