@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { topicGroups } from "@/lib/lessons";
+import { Footer } from "./Footer";
 
 export default function Home() {
   return (
@@ -69,9 +70,9 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="landing-footer">
-        <p>Built for learners who think visually.</p>
-      </footer>
+      <div className="landing-footer">
+        <Footer />
+      </div>
     </main>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getLesson, lessons, topicGroups, type Lesson } from "@/lib/lessons";
 import type { AnimationStep } from "@/lib/animation/types";
+import { Footer } from "../Footer";
 
 const DEFAULT_VALUES = [64, 28, 88, 12, 52, 96, 36, 72, 44, 8];
 const INPUT_LIMIT = 12;
@@ -315,6 +316,7 @@ export function ComparisonLab() {
             </aside>
           </div>
         </section>
+        <Footer />
       </section>
     </main>
   );
