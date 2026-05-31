@@ -169,6 +169,15 @@ export function LessonLab({ slug }: { slug: string }) {
         </Link>
 
         <nav className="topic-list">
+          <section className="topic-group">
+            <div className="topic-heading">
+              <h2>Dashboard</h2>
+            </div>
+            <Link className="topic" href="/compare">
+              Comparison View
+            </Link>
+          </section>
+
           {topicGroups.map((topic) => (
             <section key={topic.label} className="topic-group">
               <div className="topic-heading">
