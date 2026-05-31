@@ -71,7 +71,7 @@ export function LessonLab({ slug }: { slug: string }) {
 
   // Reset values when switching lessons to match the category structure
   useEffect(() => {
-    const nextValues = 
+    let nextValues = 
       lesson.category === "Graphs" 
         ? [65] 
         : lesson.slug === "bst-insert" 
@@ -89,12 +89,63 @@ export function LessonLab({ slug }: { slug: string }) {
         : lesson.slug === "trie"
         ? [0, 1, 2, 10, 14]
         : DEFAULT_VALUES;
+
+    let nextStep = 0;
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlValues = params.get("values");
+      const urlStep = params.get("step");
+
+      if (urlValues) {
+        const parsed = urlValues.split(",").map((v) => {
+          const n = Number(v.trim());
+          return isNaN(n) ? v.charCodeAt(0) : n;
+        }).filter((v) => !isNaN(v));
+        
+        if (parsed.length > 0) {
+          nextValues = parsed;
+        }
+      }
+
+      if (urlStep) {
+        const parsedStep = parseInt(urlStep) - 1;
+        if (!isNaN(parsedStep) && parsedStep >= 0) {
+          nextStep = parsedStep;
+        }
+      }
+    }
+
     setValues(nextValues);
     setInput(nextValues.join(", "));
     setInputError("");
-    setStepIndex(0);
+    setStepIndex(nextStep);
     setIsPlaying(false);
   }, [lesson]);
+
+  // Sync state to URL params dynamically
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    params.set("values", values.join(","));
+    params.set("step", String(stepIndex + 1));
+    const newSearch = params.toString();
+    const newPath = window.location.pathname + (newSearch ? `?${newSearch}` : "");
+    window.history.replaceState(null, "", newPath);
+  }, [values, stepIndex]);
+
+  // Persistent user step annotations
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const savedNote = localStorage.getItem(`algolens-note-${slug}-${stepIndex}`) || "";
+    setNote(savedNote);
+  }, [slug, stepIndex]);
+
+  function handleNoteChange(newVal: string) {
+    setNote(newVal);
+    localStorage.setItem(`algolens-note-${slug}-${stepIndex}`, newVal);
+  }
 
   function handleLruAdd() {
     if (values.length >= 8) {
@@ -1224,6 +1275,34 @@ export function LessonLab({ slug }: { slug: string }) {
 
             <ComplexityPanel lesson={lesson} />
             <CodeTrace activeLine={currentStep.codeLine} lines={lesson.codeLines} />
+
+            <section style={{ borderTop: "1px solid var(--line)", paddingTop: "16px", marginTop: "16px" }}>
+              <p className="eyebrow">Interactive Notes</p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <textarea
+                  value={note}
+                  onChange={(e) => handleNoteChange(e.target.value)}
+                  placeholder="Add your own persistent annotations / notes for this step..."
+                  style={{
+                    width: "100%",
+                    minHeight: "72px",
+                    background: "rgba(0,0,0,0.2)",
+                    border: "1px solid var(--line-strong)",
+                    borderRadius: "6px",
+                    padding: "8px 12px",
+                    color: "var(--text)",
+                    fontSize: "12px",
+                    lineHeight: "1.5",
+                    fontFamily: "var(--font)",
+                    resize: "vertical"
+                  }}
+                  aria-label="Step annotations"
+                />
+                <span style={{ fontSize: "10px", color: "var(--muted)" }}>
+                  ✓ Notes are saved automatically and persist per step.
+                </span>
+              </div>
+            </section>
           </aside>
         </section>
       </section>

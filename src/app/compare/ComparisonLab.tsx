@@ -28,6 +28,51 @@ export function ComparisonLab() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(700);
 
+  // Parse URL query parameters on component mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const urlAlgoA = params.get("algoA");
+    const urlAlgoB = params.get("algoB");
+    const urlValues = params.get("values");
+    const urlStepA = params.get("stepA");
+    const urlStepB = params.get("stepB");
+
+    if (urlAlgoA) setAlgoSlugA(urlAlgoA);
+    if (urlAlgoB) setAlgoSlugB(urlAlgoB);
+
+    if (urlValues) {
+      const parsed = urlValues.split(",").map(Number).filter((v) => !isNaN(v));
+      if (parsed.length > 0) {
+        setValues(parsed);
+        setInput(parsed.join(", "));
+      }
+    }
+
+    if (urlStepA) {
+      const parsedStep = parseInt(urlStepA) - 1;
+      if (!isNaN(parsedStep) && parsedStep >= 0) setStepIndexA(parsedStep);
+    }
+    if (urlStepB) {
+      const parsedStep = parseInt(urlStepB) - 1;
+      if (!isNaN(parsedStep) && parsedStep >= 0) setStepIndexB(parsedStep);
+    }
+  }, []);
+
+  // Synchronously update the browser URL when state changes
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    params.set("algoA", algoSlugA);
+    params.set("algoB", algoSlugB);
+    params.set("values", values.join(","));
+    params.set("stepA", String(stepIndexA + 1));
+    params.set("stepB", String(stepIndexB + 1));
+    const newSearch = params.toString();
+    const newPath = window.location.pathname + (newSearch ? `?${newSearch}` : "");
+    window.history.replaceState(null, "", newPath);
+  }, [algoSlugA, algoSlugB, values, stepIndexA, stepIndexB]);
+
   const lessonA = useMemo(() => getLesson(algoSlugA)!, [algoSlugA]);
   const lessonB = useMemo(() => getLesson(algoSlugB)!, [algoSlugB]);
 
