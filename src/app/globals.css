@@ -2471,6 +2471,240 @@ input:focus-visible {
   }
 }
 
+/* ============================================================
+   Consistent Hashing Ring Visualizer Styles
+   ============================================================ */
+.hashring-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+  background: radial-gradient(circle at 50% 50%, rgba(14, 18, 30, 0.9), rgba(6, 8, 12, 0.98));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
 
+.hashring-svg {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
 
+.hashring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 4px;
+}
 
+.hashring-track-glow {
+  fill: none;
+  stroke: var(--blue-dim);
+  stroke-width: 8px;
+  opacity: 0.15;
+  filter: blur(4px);
+}
+
+.hashring-tick {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 2px;
+}
+
+.hashring-active-line {
+  stroke: var(--yellow);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4, 4;
+  opacity: 0.6;
+}
+
+.hashring-active-pulse {
+  fill: var(--yellow);
+  filter: drop-shadow(0 0 8px var(--yellow-dim));
+  animation: nodePulse 1.5s infinite ease-in-out;
+}
+
+.hashring-route-arc {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px var(--green-dim));
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: drawArcPath 800ms ease-out forwards;
+}
+
+@keyframes drawArcPath {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hashring-mapping-ray {
+  stroke: rgba(94, 170, 255, 0.1);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3, 3;
+  transition: all 300ms ease;
+}
+
+.hashring-mapping-ray.active {
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+  stroke-dasharray: none;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 6px var(--blue-dim));
+}
+
+/* Server Nodes */
+.hashring-server-node {
+  fill: #0c101a;
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+  transition: all 250ms ease;
+}
+
+.hashring-server-group.active .hashring-server-node {
+  fill: rgba(94, 170, 255, 0.25);
+  stroke: #5eaaff;
+  stroke-width: 4px;
+  r: 16px;
+  filter: drop-shadow(0 0 12px var(--blue-dim));
+  animation: nodePulse 2s infinite ease-in-out;
+}
+
+.hashring-server-label {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Key Nodes */
+.hashring-key-node {
+  fill: #1a150c;
+  stroke: var(--yellow);
+  stroke-width: 2px;
+  transition: all 250ms ease;
+}
+
+.hashring-key-group.active .hashring-key-node {
+  fill: rgba(255, 209, 102, 0.3);
+  stroke: var(--yellow);
+  stroke-width: 3.5px;
+  r: 10px;
+  filter: drop-shadow(0 0 10px var(--yellow-dim));
+}
+
+.hashring-key-label {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.hashring-angle-label {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* ============================================================
+   Trie Prefix Tree Visualizer Styles
+   ============================================================ */
+.trie-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 18, 28, 0.9), rgba(7, 8, 12, 0.98));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.trie-svg {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.trie-edge {
+  stroke: rgba(255, 255, 255, 0.04);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  transition: all 250ms ease;
+}
+
+.trie-edge.active {
+  stroke: var(--blue);
+  stroke-width: 4px;
+  filter: drop-shadow(0 0 6px var(--blue-dim));
+}
+
+.trie-node {
+  fill: #080a10;
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 2px;
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.trie-node.comparing {
+  fill: rgba(94, 170, 255, 0.1);
+  stroke: var(--blue);
+  stroke-width: 3px;
+  r: 18px;
+  animation: nodePulse 2s infinite ease-in-out;
+}
+
+.trie-node.active {
+  fill: rgba(255, 209, 102, 0.15);
+  stroke: var(--yellow);
+  stroke-width: 3.5px;
+  r: 18px;
+  filter: drop-shadow(0 0 8px var(--yellow-dim));
+}
+
+.trie-node.inserted {
+  fill: rgba(61, 232, 160, 0.15);
+  stroke: var(--green);
+  stroke-width: 3.5px;
+  r: 18px;
+  filter: drop-shadow(0 0 8px var(--green-dim));
+  animation: treeNodePop 320ms var(--ease-spring);
+}
+
+/* End of Word special styling */
+.trie-node.end-of-word {
+  fill: rgba(61, 232, 160, 0.3) !important;
+  stroke: var(--green) !important;
+  stroke-width: 3px !important;
+  stroke-dasharray: 2, 2;
+}
+
+.trie-node-label {
+  fill: var(--soft);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  transition: all 250ms ease;
+}
+
+.trie-node-label.end-of-word {
+  fill: var(--text);
+  font-weight: 900;
+}

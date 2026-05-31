@@ -24,6 +24,11 @@ export function LessonLab({ slug }: { slug: string }) {
   const [lruVal, setLruVal] = useState("1");
   const [lruOp, setLruOp] = useState<"PUT" | "GET">("PUT");
 
+  const [hashServerInput, setHashServerInput] = useState("10"); // 10, 20, 30, 40
+  const [hashKeyAngle, setHashKeyAngle] = useState(120);
+  const [trieWordInput, setTrieWordInput] = useState("0"); // 0-5 presets
+  const [trieOp, setTrieOp] = useState<"INSERT" | "SEARCH">("INSERT");
+
   const [isMuted, setIsMuted] = useState(false);
   const [theme, setTheme] = useState("obsidian");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -79,6 +84,10 @@ export function LessonLab({ slug }: { slug: string }) {
         ? [1]
         : lesson.slug === "cache-flow"
         ? [6501, 6602, 6703, -6500, 6804, -6600]
+        : lesson.slug === "consistent-hashing"
+        ? [10, 20, 30, 1120, 1220, 1020]
+        : lesson.slug === "trie"
+        ? [0, 1, 2, 10, 14]
         : DEFAULT_VALUES;
     setValues(nextValues);
     setInput(nextValues.join(", "));
@@ -124,6 +133,102 @@ export function LessonLab({ slug }: { slug: string }) {
 
   function handleLruReset() {
     const nextValues = [6501, 6602, 6703, -6500, 6804, -6600];
+    setValues(nextValues);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
+
+  // Consistent Hashing Handlers
+  function handleHashAddServer() {
+    if (values.length >= 8) {
+      setInputError("Ring capacity reached (max 8 operations).");
+      return;
+    }
+    const sId = parseInt(hashServerInput);
+    if (values.includes(sId)) {
+      setInputError("Server node is already active on the ring.");
+      return;
+    }
+    setInputError("");
+    setValues([...values, sId]);
+    setStepIndex(0);
+    setIsPlaying(true);
+  }
+
+  function handleHashRemoveServer() {
+    if (values.length >= 8) {
+      setInputError("Ring capacity reached (max 8 operations).");
+      return;
+    }
+    const sId = parseInt(hashServerInput);
+    if (values.includes(-sId)) {
+      setInputError("Server node removal operation already queued.");
+      return;
+    }
+    setInputError("");
+    setValues([...values, -sId]);
+    setStepIndex(0);
+    setIsPlaying(true);
+  }
+
+  function handleHashAddKey() {
+    if (values.length >= 8) {
+      setInputError("Ring capacity reached (max 8 operations).");
+      return;
+    }
+    const kAngle = hashKeyAngle;
+    const encoded = 1000 + kAngle;
+    setInputError("");
+    setValues([...values, encoded]);
+    setStepIndex(0);
+    setIsPlaying(true);
+  }
+
+  function handleHashClear() {
+    setValues([]);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
+
+  function handleHashReset() {
+    const nextValues = [10, 20, 30, 1120, 1220, 1020];
+    setValues(nextValues);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
+
+  // Trie Handlers
+  function handleTrieAdd() {
+    if (values.length >= 8) {
+      setInputError("Trie queue reached limit (max 8 operations).");
+      return;
+    }
+    const wVal = parseInt(trieWordInput);
+    const encoded = trieOp === "INSERT" ? wVal : wVal + 10;
+    
+    if (values.includes(encoded)) {
+      setInputError("This operation is already queued.");
+      return;
+    }
+    setInputError("");
+    setValues([...values, encoded]);
+    setStepIndex(0);
+    setIsPlaying(true);
+  }
+
+  function handleTrieClear() {
+    setValues([]);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
+
+  // Resets to default simulation operations
+  function handleTrieReset() {
+    const nextValues = [0, 1, 2, 10, 14];
     setValues(nextValues);
     setStepIndex(0);
     setIsPlaying(false);
@@ -422,10 +527,14 @@ export function LessonLab({ slug }: { slug: string }) {
 
             {lesson.category === "Graphs" ? (
               <GraphVisualizer step={currentStep} />
+            ) : lesson.slug === "trie" ? (
+              <TrieVisualizer step={currentStep} />
             ) : lesson.category === "Trees" ? (
               <TreeVisualizer step={currentStep} />
             ) : lesson.category === "Dynamic Programming" ? (
               <DPVisualizer step={currentStep} />
+            ) : lesson.slug === "consistent-hashing" ? (
+              <HashRingVisualizer step={currentStep} />
             ) : lesson.category === "System Design" ? (
               <LRUVisualizer step={currentStep} />
             ) : (
@@ -438,6 +547,12 @@ export function LessonLab({ slug }: { slug: string }) {
                 <span className="legend-item"><span className="legend-dot pivot" /> Active Node</span>
                 <span className="legend-item"><span className="legend-dot sorted" /> Visited</span>
                 <span className="legend-item"><span className="legend-dot path" /> Shortest Path</span>
+              </div>
+            ) : lesson.slug === "trie" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" style={{ background: "var(--blue)" }} /> Match / Prefix Path</span>
+                <span className="legend-item"><span className="legend-dot pivot" style={{ background: "var(--yellow)" }} /> Active Character</span>
+                <span className="legend-item"><span className="legend-dot sorted" style={{ background: "var(--green)" }} /> End of Word Node</span>
               </div>
             ) : lesson.category === "Trees" ? (
               <div className="bar-legend" aria-label="Color legend">
@@ -452,6 +567,12 @@ export function LessonLab({ slug }: { slug: string }) {
                 <span className="legend-item"><span className="legend-dot pivot" /> Active Cell</span>
                 <span className="legend-item"><span className="legend-dot sorted" /> Selected Base</span>
                 <span className="legend-item"><span className="legend-dot path" /> Optimal Path</span>
+              </div>
+            ) : lesson.slug === "consistent-hashing" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" style={{ background: "var(--blue)" }} /> Server Node</span>
+                <span className="legend-item"><span className="legend-dot pivot" style={{ background: "var(--yellow)" }} /> Key Node</span>
+                <span className="legend-item"><span className="legend-dot path" style={{ background: "var(--green)" }} /> Mapped clockwise route</span>
               </div>
             ) : lesson.category === "System Design" ? (
               <div className="bar-legend" aria-label="Color legend">
@@ -823,6 +944,252 @@ export function LessonLab({ slug }: { slug: string }) {
                       Reset to Default Queue
                     </button>
                   )}
+                </div>
+              </section>
+            ) : lesson.slug === "consistent-hashing" ? (
+              <section>
+                <p className="eyebrow">Consistent Hashing Console</p>
+                <div style={{ background: "rgba(255, 255, 255, 0.01)", border: "1px solid var(--line)", padding: "12px", borderRadius: "8px", marginBottom: "16px" }}>
+                  <p style={{ margin: "0 0 6px 0", fontSize: "11px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Nodes Scaling</p>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <select
+                      className="algo-select"
+                      style={{ flex: 1, height: "36px", padding: "0 10px", fontSize: "13px" }}
+                      value={hashServerInput}
+                      onChange={(e) => setHashServerInput(e.target.value)}
+                    >
+                      <option value="10">Server A (60°)</option>
+                      <option value="40">Server D (120°)</option>
+                      <option value="20">Server B (180°)</option>
+                      <option value="30">Server C (300°)</option>
+                    </select>
+                    <button
+                      type="button"
+                      style={{ padding: "0 10px", height: "36px", minHeight: "36px", borderColor: "rgba(61, 232, 160, 0.3)", color: "var(--green)" }}
+                      onClick={handleHashAddServer}
+                    >
+                      + Add
+                    </button>
+                    <button
+                      type="button"
+                      style={{ padding: "0 10px", height: "36px", minHeight: "36px", borderColor: "rgba(255, 107, 107, 0.3)", color: "var(--red)" }}
+                      onClick={handleHashRemoveServer}
+                    >
+                      - Rem
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ background: "rgba(255, 255, 255, 0.01)", border: "1px solid var(--line)", padding: "12px", borderRadius: "8px", marginBottom: "16px" }}>
+                  <p style={{ margin: "0 0 6px 0", fontSize: "11px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Route Key request</p>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                      <span style={{ fontSize: "10px", color: "var(--muted)" }}>Angle: {hashKeyAngle}°</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="350"
+                        step="10"
+                        value={hashKeyAngle}
+                        onChange={(e) => setHashKeyAngle(Number(e.target.value))}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="primary"
+                      style={{ height: "36px", minHeight: "36px", padding: "0 14px" }}
+                      onClick={handleHashAddKey}
+                    >
+                      + Route
+                    </button>
+                  </div>
+                </div>
+
+                {inputError && (
+                  <p className="input-error" style={{ marginBottom: "12px" }}>{inputError}</p>
+                )}
+
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid var(--line)", padding: "12px", borderRadius: "8px" }}>
+                  <p style={{ margin: "0 0 8px 0", fontSize: "11px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Operation Queue</p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {values.length === 0 ? (
+                      <span style={{ fontSize: "12px", color: "var(--muted)", fontStyle: "italic" }}>No operations queued.</span>
+                    ) : (
+                      values.map((encoded, idx) => {
+                        const isServer = Math.abs(encoded) < 1000;
+                        const isAdd = encoded > 0;
+                        if (isServer) {
+                          const sLabel = encoded > 0 ? `+ S${Math.abs(encoded) / 10}` : `- S${Math.abs(encoded) / 10}`;
+                          return (
+                            <span
+                              key={idx}
+                              style={{
+                                fontSize: "10px",
+                                fontFamily: "monospace",
+                                padding: "4px 8px",
+                                borderRadius: "4px",
+                                background: isAdd ? "var(--green-dim)" : "var(--red-dim)",
+                                color: isAdd ? "var(--green)" : "var(--red)",
+                                border: `1px solid ${isAdd ? "rgba(61, 232, 160, 0.2)" : "rgba(255, 107, 107, 0.2)"}`
+                              }}
+                            >
+                              {sLabel}
+                            </span>
+                          );
+                        } else {
+                          const angle = encoded % 1000;
+                          return (
+                            <span
+                              key={idx}
+                              style={{
+                                fontSize: "10px",
+                                fontFamily: "monospace",
+                                padding: "4px 8px",
+                                borderRadius: "4px",
+                                background: "var(--blue-dim)",
+                                color: "var(--blue)",
+                                border: "1px solid rgba(94, 170, 255, 0.2)"
+                              }}
+                            >
+                              Key ({angle}°)
+                            </span>
+                          );
+                        }
+                      })
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                    <button
+                      type="button"
+                      style={{ flex: 1, height: "28px", minHeight: "28px", fontSize: "11px", padding: 0 }}
+                      onClick={handleHashReset}
+                    >
+                      Reset Ring
+                    </button>
+                    <button
+                      type="button"
+                      style={{ flex: 1, height: "28px", minHeight: "28px", fontSize: "11px", padding: 0, borderColor: "rgba(255, 107, 107, 0.4)", color: "var(--red)" }}
+                      onClick={handleHashClear}
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : lesson.slug === "trie" ? (
+              <section>
+                <p className="eyebrow">Trie Prefix Tree Console</p>
+                <div className="lru-console-tabs" style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+                  <button
+                    type="button"
+                    className={`tab-btn ${trieOp === "INSERT" ? "active" : ""}`}
+                    style={{ flex: 1, height: "36px", minHeight: "36px", background: trieOp === "INSERT" ? "var(--blue)" : "var(--panel-strong)", color: trieOp === "INSERT" ? "var(--bg)" : "var(--text)", border: "1px solid var(--line-strong)", fontWeight: 800, borderRadius: "6px" }}
+                    onClick={() => setTrieOp("INSERT")}
+                  >
+                    INSERT
+                  </button>
+                  <button
+                    type="button"
+                    className={`tab-btn ${trieOp === "SEARCH" ? "active" : ""}`}
+                    style={{ flex: 1, height: "36px", minHeight: "36px", background: trieOp === "SEARCH" ? "var(--blue)" : "var(--panel-strong)", color: trieOp === "SEARCH" ? "var(--bg)" : "var(--text)", border: "1px solid var(--line-strong)", fontWeight: 800, borderRadius: "6px" }}
+                    onClick={() => setTrieOp("SEARCH")}
+                  >
+                    SEARCH
+                  </button>
+                </div>
+
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "16px" }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "4px" }}>Word preset</label>
+                    <select
+                      className="algo-select"
+                      style={{ width: "100%", height: "38px", padding: "0 10px", fontSize: "14px" }}
+                      value={trieWordInput}
+                      onChange={(e) => setTrieWordInput(e.target.value)}
+                    >
+                      {trieOp === "INSERT" ? (
+                        <>
+                          <option value="0">"cat"</option>
+                          <option value="1">"car"</option>
+                          <option value="2">"cart"</option>
+                          <option value="3">"dog"</option>
+                          <option value="4">"dot"</option>
+                          <option value="5">"done"</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="0">"ca" (prefix)</option>
+                          <option value="1">"car" (word)</option>
+                          <option value="2">"do" (prefix)</option>
+                          <option value="3">"done" (word)</option>
+                          <option value="4">"cx" (miss)</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    className="primary"
+                    style={{ height: "38px", minHeight: "38px", padding: "0 14px", marginTop: "18px" }}
+                    onClick={handleTrieAdd}
+                  >
+                    {trieOp === "INSERT" ? "+ Insert" : "🔍 Search"}
+                  </button>
+                </div>
+
+                {inputError && (
+                  <p className="input-error" style={{ marginBottom: "12px" }}>{inputError}</p>
+                )}
+
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid var(--line)", padding: "12px", borderRadius: "8px" }}>
+                  <p style={{ margin: "0 0 8px 0", fontSize: "11px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Operation Queue</p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {values.length === 0 ? (
+                      <span style={{ fontSize: "12px", color: "var(--muted)", fontStyle: "italic" }}>No operations queued.</span>
+                    ) : (
+                      values.map((encoded, idx) => {
+                        const isIns = encoded < 10;
+                        const wDict: Record<number, string> = { 0: "cat", 1: "car", 2: "cart", 3: "dog", 4: "dot", 5: "done" };
+                        const pDict: Record<number, string> = { 10: "ca", 11: "car", 12: "do", 13: "done", 14: "cx" };
+                        const label = isIns
+                          ? `ADD "${wDict[encoded] || ""}"`
+                          : `GET "${pDict[encoded] || ""}"`;
+                        return (
+                          <span
+                            key={idx}
+                            style={{
+                              fontSize: "10px",
+                              fontFamily: "monospace",
+                              padding: "4px 8px",
+                              borderRadius: "4px",
+                              background: isIns ? "var(--blue-dim)" : "var(--yellow-dim)",
+                              color: isIns ? "var(--blue)" : "var(--yellow)",
+                              border: `1px solid ${isIns ? "rgba(94, 170, 255, 0.2)" : "rgba(255, 209, 102, 0.2)"}`
+                            }}
+                          >
+                            {label}
+                          </span>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                    <button
+                      type="button"
+                      style={{ flex: 1, height: "28px", minHeight: "28px", fontSize: "11px", padding: 0 }}
+                      onClick={handleTrieReset}
+                    >
+                      Reset Trie
+                    </button>
+                    <button
+                      type="button"
+                      style={{ flex: 1, height: "28px", minHeight: "28px", fontSize: "11px", padding: 0, borderColor: "rgba(255, 107, 107, 0.4)", color: "var(--red)" }}
+                      onClick={handleTrieClear}
+                    >
+                      Clear Queue
+                    </button>
+                  </div>
                 </div>
               </section>
             ) : (
@@ -1400,3 +1767,211 @@ function LRUVisualizer({ step }: { step: AnimationStep }) {
     </div>
   );
 }
+
+function HashRingVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.hashRingState;
+  if (!state) return null;
+
+  const centerX = 320;
+  const centerY = 180;
+  const radius = 110;
+
+  // Helper to describe SVG arc
+  function describeArc(x: number, y: number, radius: number, startAngle: number, endAngle: number) {
+    const startRad = ((startAngle - 90) * Math.PI) / 180;
+    let endRad = ((endAngle - 90) * Math.PI) / 180;
+    if (endRad < startRad) {
+      endRad += 2 * Math.PI;
+    }
+    const startX = x + radius * Math.cos(startRad);
+    const startY = y + radius * Math.sin(startRad);
+    const endX = x + radius * Math.cos(endRad);
+    const endY = y + radius * Math.sin(endRad);
+    const diffRad = endRad - startRad;
+    const largeArcFlag = diffRad <= Math.PI ? "0" : "1";
+    return `M ${startX} ${startY} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY}`;
+  }
+
+  return (
+    <div className="hashring-stage">
+      <svg className="hashring-svg" viewBox="0 0 640 360" width="100%" height="100%">
+        {/* Glowing Background Ring */}
+        <circle cx={centerX} cy={centerY} r={radius} className="hashring-track-glow" />
+        <circle cx={centerX} cy={centerY} r={radius} className="hashring-track" />
+
+        {/* Circular Degree Ticks (every 30 degrees) */}
+        {Array.from({ length: 12 }).map((_, i) => {
+          const angle = i * 30;
+          const rad = ((angle - 90) * Math.PI) / 180;
+          const x1 = centerX + (radius - 6) * Math.cos(rad);
+          const y1 = centerY + (radius - 6) * Math.sin(rad);
+          const x2 = centerX + radius * Math.cos(rad);
+          const y2 = centerY + radius * Math.sin(rad);
+          return (
+            <line key={angle} x1={x1} y1={y1} x2={x2} y2={y2} className="hashring-tick" />
+          );
+        })}
+
+        {/* Active Angle Pointer or Pulse */}
+        {state.activeAngle !== undefined && (
+          (() => {
+            const rad = ((state.activeAngle - 90) * Math.PI) / 180;
+            const px = centerX + radius * Math.cos(rad);
+            const py = centerY + radius * Math.sin(rad);
+            return (
+              <g>
+                <circle cx={px} cy={py} r="8" className="hashring-active-pulse" />
+                <line x1={centerX} y1={centerY} x2={px} y2={py} className="hashring-active-line" />
+              </g>
+            );
+          })()
+        )}
+
+        {/* Mapped Clockwise Route Highlights */}
+        {state.highlightClockwiseFrom !== undefined && state.highlightClockwiseTo !== undefined && (
+          <path
+            d={describeArc(centerX, centerY, radius, state.highlightClockwiseFrom, state.highlightClockwiseTo)}
+            className="hashring-route-arc"
+          />
+        )}
+
+        {/* Key to Server Mapping Rays */}
+        {state.keys.map((k) => {
+          const sNode = state.servers.find((s) => s.id === k.mappedServerId);
+          if (!sNode) return null;
+          const kRad = ((k.angle - 90) * Math.PI) / 180;
+          const kX = centerX + radius * Math.cos(kRad);
+          const kY = centerY + radius * Math.sin(kRad);
+          
+          const sRad = ((sNode.angle - 90) * Math.PI) / 180;
+          const sX = centerX + radius * Math.cos(sRad);
+          const sY = centerY + radius * Math.sin(sRad);
+
+          return (
+            <line
+              key={`ray-${k.id}`}
+              x1={kX}
+              y1={kY}
+              x2={sX}
+              y2={sY}
+              className={`hashring-mapping-ray ${k.active ? "active" : ""}`}
+            />
+          );
+        })}
+
+        {/* Draw Servers */}
+        {state.servers.map((s) => {
+          const rad = ((s.angle - 90) * Math.PI) / 180;
+          const x = centerX + radius * Math.cos(rad);
+          const y = centerY + radius * Math.sin(rad);
+          return (
+            <g key={s.id} className={`hashring-server-group ${s.active ? "active" : ""}`}>
+              <circle cx={x} cy={y} r="14" className="hashring-server-node" />
+              <text x={x} y={y + 4} textAnchor="middle" className="hashring-server-label">
+                {s.label.replace("Server ", "")}
+              </text>
+              <text x={x} y={y - 20} textAnchor="middle" className="hashring-angle-label">
+                {s.angle}°
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Draw Keys */}
+        {state.keys.map((k) => {
+          const rad = ((k.angle - 90) * Math.PI) / 180;
+          const x = centerX + radius * Math.cos(rad);
+          const y = centerY + radius * Math.sin(rad);
+          return (
+            <g key={k.id} className={`hashring-key-group ${k.active ? "active" : ""}`}>
+              <circle cx={x} cy={y} r="8" className="hashring-key-node" />
+              <text x={x} y={y + 3} textAnchor="middle" className="hashring-key-label">
+                {k.label}
+              </text>
+              <text x={x} y={y + 18} textAnchor="middle" className="hashring-angle-label">
+                {k.angle}°
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+function TrieVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.trieState;
+  if (!state) return null;
+
+  return (
+    <div className="trie-stage">
+      <svg className="trie-svg" viewBox="0 0 640 360" width="100%" height="100%">
+        {/* Draw Edges */}
+        {state.edges.map((edge, idx) => {
+          const [fromX, fromY] = edge.from.split(",").map(Number);
+          const [toX, toY] = edge.to.split(",").map(Number);
+          if (isNaN(fromX) || isNaN(fromY) || isNaN(toX) || isNaN(toY)) return null;
+
+          return (
+            <line
+              key={`edge-${idx}`}
+              x1={fromX}
+              y1={fromY}
+              x2={toX}
+              y2={toY}
+              className={`trie-edge ${edge.state}`}
+            />
+          );
+        })}
+
+        {/* Draw Nodes */}
+        {state.nodes.map((node) => {
+          return (
+            <g key={node.id} className="trie-node-group">
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="16"
+                className={`trie-node ${node.state} ${node.isEndOfWord ? "end-of-word" : ""}`}
+              />
+              <text
+                x={node.x}
+                y={node.y + 4}
+                textAnchor="middle"
+                className={`trie-node-label ${node.isEndOfWord ? "end-of-word" : ""}`}
+              >
+                {node.char}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Prefix Search History Panel */}
+      {state.searchHistory && state.searchHistory.length > 0 && (
+        <div className="traversal-output-panel">
+          <span className="traversal-output-label">Search / Match Logs</span>
+          <div className="traversal-output-list">
+            {state.searchHistory.map((item, idx) => {
+              const isFound = item.includes("Found");
+              return (
+                <span
+                  key={`${item}-${idx}`}
+                  className="traversal-output-item"
+                  style={{
+                    background: isFound ? "rgba(61, 232, 160, 0.08)" : "rgba(255, 107, 107, 0.08)",
+                    border: `1px solid ${isFound ? "rgba(61, 232, 160, 0.25)" : "rgba(255, 107, 107, 0.25)"}`,
+                    color: isFound ? "var(--green)" : "var(--red)"
+                  }}
+                >
+                  {item}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

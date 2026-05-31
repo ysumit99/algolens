@@ -19,6 +19,8 @@ import { createTreeTraversalSteps } from "@/lib/algorithms/treeTraversals";
 import { createFibonacciSteps } from "@/lib/algorithms/fibonacci";
 import { createLCSSteps } from "@/lib/algorithms/lcs";
 import { createLRUCacheSteps } from "@/lib/algorithms/lrucache";
+import { createConsistentHashingSteps } from "@/lib/algorithms/consistenthashing";
+import { createTrieSteps } from "@/lib/algorithms/trie";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -643,6 +645,63 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createLRUCacheSteps
+  },
+  {
+    slug: "consistent-hashing",
+    href: "/system-design/consistent-hashing",
+    name: "Consistent Hashing",
+    category: "System Design",
+    status: "Live",
+    eyebrow: "System Design lab",
+    title: "Consistent Hashing Ring Flow",
+    panelTitle: "Consistent Hashing",
+    complexity: {
+      average: "O(log N)",
+      worst: "O(log N)",
+      space: "O(N)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function addServer(server) {",
+      "  const angle = hash(server.id);",
+      "  ring.put(angle, server);",
+      "  remapKeysForServer(server);",
+      "}",
+      "function routeKey(key) {",
+      "  const angle = hash(key.id);",
+      "  const serverAngle = ring.ceilingKey(angle);",
+      "  return ring.get(serverAngle ?? ring.firstKey());",
+      "}"
+    ],
+    createSteps: createConsistentHashingSteps
+  },
+  {
+    slug: "trie",
+    href: "/trees/trie",
+    name: "Trie (Prefix Tree)",
+    category: "Trees",
+    status: "Live",
+    eyebrow: "Trees lab",
+    title: "Trie Character Branching Flow",
+    panelTitle: "Trie Prefix Tree",
+    complexity: {
+      average: "O(L)",
+      worst: "O(L)",
+      space: "O(AL * N)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function insert(word) {",
+      "  let curr = root;",
+      "  for (const char of word) {",
+      "    if (!curr.children[char])",
+      "      curr.children[char] = new Node(char);",
+      "    curr = curr.children[char];",
+      "  }",
+      "  curr.isEndOfWord = true;",
+      "}"
+    ],
+    createSteps: createTrieSteps
   }
 ];
 

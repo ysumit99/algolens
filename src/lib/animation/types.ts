@@ -71,6 +71,51 @@ export type LRUState = {
   activeKey?: string;
 };
 
+export type HashServerNode = {
+  id: string;
+  label: string;
+  angle: number; // 0 to 359 degrees
+  active?: boolean;
+};
+
+export type HashKeyNode = {
+  id: string;
+  label: string;
+  angle: number; // 0 to 359 degrees
+  mappedServerId?: string;
+  active?: boolean;
+};
+
+export type HashRingState = {
+  servers: HashServerNode[];
+  keys: HashKeyNode[];
+  activeAngle?: number;
+  highlightClockwiseFrom?: number;
+  highlightClockwiseTo?: number;
+};
+
+export type TrieNode = {
+  id: string;
+  char: string;
+  x: number;
+  y: number;
+  state: "default" | "comparing" | "active" | "inserted";
+  isEndOfWord: boolean;
+};
+
+export type TrieEdge = {
+  from: string;
+  to: string;
+  state: "default" | "active";
+};
+
+export type TrieState = {
+  nodes: TrieNode[];
+  edges: TrieEdge[];
+  searchHistory?: string[];
+  lastSearchFound?: boolean;
+};
+
 export type AnimationStep = {
   id: string;
   title: string;
@@ -88,4 +133,6 @@ export type AnimationStep = {
   treeState?: TreeState;
   dpState?: DPState;
   lruState?: LRUState;
+  hashRingState?: HashRingState;
+  trieState?: TrieState;
 };
