@@ -2,13 +2,34 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AlgoLens — Visualize Algorithms Step by Step",
+  metadataBase: new URL("https://algolens-cyan.vercel.app"),
+  title: "AlgoLens — Visualize Algorithms & System Design Step by Step",
   description:
-    "Interactive step-by-step visualizations for sorting, searching, trees, and system design. Watch algorithms come alive.",
+    "Master data structures, sorting, searching, binary search trees, dynamic programming, and system design flows like LRU Cache through premium interactive visual steps.",
+  keywords: [
+    "algorithm visualizer",
+    "dsa visualization",
+    "binary search visualizer",
+    "sorting algorithms animations",
+    "dynamic programming learning tool",
+    "system design interactive",
+    "lru cache visualization"
+  ],
+  alternates: {
+    canonical: "https://algolens-cyan.vercel.app/"
+  },
   openGraph: {
-    title: "AlgoLens",
-    description: "Visualize data structures, algorithms, and system design concepts one step at a time.",
-    type: "website"
+    title: "AlgoLens — Interactive Algorithm Visualizer Lab",
+    description: "Learn complex engineering structures and data flows by watching them move. Includes real-time comparison grids and system design flows.",
+    url: "https://algolens-cyan.vercel.app/",
+    siteName: "AlgoLens",
+    type: "website",
+    locale: "en_US"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AlgoLens — Interactive Algorithm Visualizer Lab",
+    description: "Learn complex engineering structures and data flows by watching them move."
   }
 };
 
@@ -23,6 +44,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "EducationalWebSite",
+    "name": "AlgoLens",
+    "description": "Interactive step-by-step visual learning lab for algorithms, data structures, and system design.",
+    "url": "https://algolens-cyan.vercel.app/",
+    "educationalUse": "Interactive DSA Learning Portal",
+    "audience": {
+      "@type": "Audience",
+      "audienceType": "Software Engineers, Computer Science Students"
+    },
+    "inLanguage": "en"
+  };
+
   return (
     <html lang="en">
       <head>
@@ -31,6 +66,10 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <script
           dangerouslySetInnerHTML={{

@@ -2304,6 +2304,90 @@ td {
   --violet:  #e040fb;
 }
 
+/* Responsive Layout Audit for Mobiles & Tablets */
+@media (max-width: 960px) {
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100% !important;
+    height: auto !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--line) !important;
+    padding: 16px !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    background: rgba(11, 13, 16, 0.85);
+  }
+
+  /* Make topic lists scroll horizontally on mobile header */
+  .topic-list {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 16px !important;
+    overflow-x: auto !important;
+    padding-bottom: 8px !important;
+    margin-top: 8px !important;
+  }
+
+  .topic-group {
+    flex-shrink: 0;
+    margin-bottom: 0 !important;
+  }
+
+  .sidebar-settings {
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 16px !important;
+  }
+
+  .sidebar-settings > div {
+    flex: 1;
+  }
+
+  .workspace {
+    padding: 16px !important;
+  }
+
+  .lab-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .complexity-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .lru-hashmap-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .sidebar-settings {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .hero-metrics {
+    display: none !important;
+  }
+}
+
+/* Keyboard Accessibility Focus Rings */
+button:focus-visible, 
+select:focus-visible, 
+input:focus-visible {
+  outline: 2px solid var(--blue) !important;
+  outline-offset: 2px !important;
+}
+
 
 
 
