@@ -316,8 +316,8 @@ export function ComparisonLab() {
             </aside>
           </div>
         </section>
-        <Footer />
       </section>
+      <Footer />
     </main>
   );
 }

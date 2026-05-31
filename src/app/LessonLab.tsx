@@ -859,8 +859,8 @@ export function LessonLab({ slug }: { slug: string }) {
             <CodeTrace activeLine={currentStep.codeLine} lines={lesson.codeLines} />
           </aside>
         </section>
-        <Footer />
       </section>
+      <Footer />
     </main>
   );
 }
