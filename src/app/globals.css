@@ -1687,4 +1687,122 @@ a {
   font-weight: 700;
 }
 
+/* ============================================================
+   Dynamic Programming Visualizer Styles
+   ============================================================ */
+
+.dp-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 18, 28, 0.85), rgba(6, 8, 12, 0.97));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  overflow: hidden;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.5);
+  justify-content: center;
+}
+
+.dp-grid-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.dp-grid-table {
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+/* Header Cells */
+.dp-header-cell {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  width: 44px;
+  height: 44px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.dp-header-cell.col-header {
+  border-bottom: 2px solid var(--line-strong);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.dp-header-cell.row-header {
+  border-right: 2px solid var(--line-strong);
+  color: var(--text);
+  font-size: 14px;
+  padding-right: 12px;
+  text-align: right;
+}
+
+.dp-header-cell.empty-corner {
+  border: 0;
+}
+
+/* Data Cells */
+.dp-cell {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  background: #0d0f16;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  transition: all 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.dp-cell span {
+  display: block;
+  animation: itemPop 240ms var(--ease-spring);
+}
+
+.dp-cell.comparing {
+  background: rgba(94, 170, 255, 0.15);
+  border-color: var(--blue);
+  color: var(--blue);
+  box-shadow: 0 0 10px var(--blue-dim);
+}
+
+.dp-cell.active {
+  background: rgba(255, 209, 102, 0.2);
+  border-color: var(--yellow);
+  color: var(--yellow);
+  box-shadow: 0 0 12px var(--yellow-dim);
+  transform: scale(1.05);
+}
+
+.dp-cell.selected {
+  background: rgba(61, 232, 160, 0.22);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.dp-cell.path {
+  background: linear-gradient(135deg, var(--green), #2ac88e);
+  border-color: transparent;
+  color: #062e1a;
+  box-shadow: 0 0 16px rgba(61, 232, 160, 0.45);
+  font-weight: 900;
+  transform: scale(1.02);
+}
+
+
 

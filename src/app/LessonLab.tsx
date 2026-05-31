@@ -31,6 +31,10 @@ export function LessonLab({ slug }: { slug: string }) {
         ? [28, 14, 42, 7, 21, 35] 
         : lesson.slug === "traversals" 
         ? [2, 32, 16, 48, 8, 24, 40, 56]
+        : lesson.slug === "fibonacci"
+        ? [1, 6]
+        : lesson.slug === "lcs"
+        ? [1]
         : DEFAULT_VALUES;
     setValues(nextValues);
     setInput(nextValues.join(", "));
@@ -233,6 +237,8 @@ export function LessonLab({ slug }: { slug: string }) {
               <GraphVisualizer step={currentStep} />
             ) : lesson.category === "Trees" ? (
               <TreeVisualizer step={currentStep} />
+            ) : lesson.category === "Dynamic Programming" ? (
+              <DPVisualizer step={currentStep} />
             ) : (
               <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
             )}
@@ -250,6 +256,13 @@ export function LessonLab({ slug }: { slug: string }) {
                 <span className="legend-item"><span className="legend-dot pivot" /> Active / Traversed</span>
                 <span className="legend-item"><span className="legend-dot sorted" /> Node Inserted</span>
                 <span className="legend-item"><span className="legend-dot matched" /> Duplicate / Match</span>
+              </div>
+            ) : lesson.category === "Dynamic Programming" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" /> Referencing Cell</span>
+                <span className="legend-item"><span className="legend-dot pivot" /> Active Cell</span>
+                <span className="legend-item"><span className="legend-dot sorted" /> Selected Base</span>
+                <span className="legend-item"><span className="legend-dot path" /> Optimal Path</span>
               </div>
             ) : (
               <div className="bar-legend" aria-label="Color legend">
@@ -423,6 +436,81 @@ export function LessonLab({ slug }: { slug: string }) {
                   <p className="input-hint">
                     Choose Preorder (Root-L-R), Inorder (L-Root-R), or Postorder (L-R-Root).
                   </p>
+                </section>
+              )
+            ) : lesson.category === "Dynamic Programming" ? (
+              lesson.slug === "fibonacci" ? (
+                <section>
+                  <p className="eyebrow">Fibonacci Controls</p>
+                  <div className="node-selector-row">
+                    {[
+                      { label: "Tabulation", val: 1 },
+                      { label: "Memoization", val: 2 }
+                    ].map((type) => {
+                      const isSelected = values[0] === type.val;
+                      return (
+                        <button
+                          key={type.val}
+                          type="button"
+                          className={`node-select-btn traversal-btn ${isSelected ? "selected" : ""}`}
+                          onClick={() => {
+                            setValues([type.val, values[1] || 6]);
+                            setStepIndex(0);
+                            setIsPlaying(false);
+                          }}
+                        >
+                          {type.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="speed-control" style={{ marginTop: "14px" }}>
+                    <span>Set N: {values[1] || 6}</span>
+                    <input
+                      type="range"
+                      min="2"
+                      max="8"
+                      step="1"
+                      value={values[1] || 6}
+                      onChange={(event) => {
+                        const val = parseInt(event.target.value);
+                        setValues([values[0] || 1, val]);
+                        setStepIndex(0);
+                        setIsPlaying(false);
+                      }}
+                    />
+                  </div>
+                </section>
+              ) : (
+                <section>
+                  <p className="eyebrow">LCS String Presets</p>
+                  <div className="node-selector-row">
+                    {[
+                      { label: "Preset 1", val: 1, desc: "STONE / LONGEST" },
+                      { label: "Preset 2", val: 2, desc: "HERO / HEARING" },
+                      { label: "Preset 3", val: 3, desc: "ABCBDAB / BDCABA" }
+                    ].map((preset) => {
+                      const isSelected = values[0] === preset.val;
+                      return (
+                        <button
+                          key={preset.val}
+                          type="button"
+                          className={`node-select-btn traversal-btn ${isSelected ? "selected" : ""}`}
+                          style={{ width: "100%", justifyContent: "flex-start", height: "auto", padding: "8px 12px", borderRadius: "8px" }}
+                          onClick={() => {
+                            setValues([preset.val]);
+                            setStepIndex(0);
+                            setIsPlaying(false);
+                          }}
+                        >
+                          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                            <strong>{preset.label}</strong>
+                            <small style={{ fontSize: "9px", opacity: 0.7 }}>{preset.desc}</small>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </section>
               )
             ) : (
@@ -843,6 +931,61 @@ function TreeVisualizer({ step }: { step: AnimationStep }) {
                 </span>
               ))
             )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DPVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.dpState;
+  if (!state) return null;
+
+  return (
+    <div className="dp-stage">
+      <div className="dp-grid-scroll">
+        <table className="dp-grid-table">
+          <thead>
+            <tr>
+              <th className="dp-header-cell empty-corner"></th>
+              {state.cols.map((col, cIdx) => (
+                <th key={`col-${cIdx}`} className="dp-header-cell col-header">
+                  {col || "∅"}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {state.rows.map((row, rIdx) => (
+              <tr key={`row-${rIdx}`}>
+                <td className="dp-header-cell row-header">{row || "∅"}</td>
+                {state.cells[rIdx].map((cell, cIdx) => {
+                  return (
+                    <td
+                      key={`cell-${rIdx}-${cIdx}`}
+                      className={`dp-cell ${cell.state}`}
+                    >
+                      <span>{cell.value}</span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Auxiliary cache map display for Fibonacci Memoization */}
+      {state.memoMap && Object.keys(state.memoMap).length > 0 && (
+        <div className="traversal-output-panel">
+          <span className="traversal-output-label">Memoization Cache Map</span>
+          <div className="traversal-output-list">
+            {Object.entries(state.memoMap).map(([key, val]) => (
+              <span key={key} className="traversal-output-item" style={{ border: "1px solid var(--yellow-dim)", color: "var(--yellow)", background: "rgba(255, 209, 102, 0.05)" }}>
+                <strong>fib({key}): {val}</strong>
+              </span>
+            ))}
           </div>
         </div>
       )}

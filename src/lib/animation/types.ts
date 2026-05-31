@@ -42,6 +42,21 @@ export type TreeState = {
   traversalOutput?: number[];
 };
 
+export type DPCell = {
+  row: number;
+  col: number;
+  value: string | number;
+  state: "default" | "active" | "comparing" | "selected" | "path";
+};
+
+export type DPState = {
+  type: "1d" | "2d";
+  rows: string[];
+  cols: string[];
+  cells: DPCell[][];
+  memoMap?: Record<number, number>;
+};
+
 export type AnimationStep = {
   id: string;
   title: string;
@@ -57,4 +72,5 @@ export type AnimationStep = {
   pointers?: Array<{ index: number; label: string; color?: string }>;
   graphState?: GraphState;
   treeState?: TreeState;
+  dpState?: DPState;
 };

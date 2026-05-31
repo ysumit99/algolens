@@ -16,6 +16,8 @@ import { createDFSSteps } from "@/lib/algorithms/dfs";
 import { createDijkstraSteps } from "@/lib/algorithms/dijkstra";
 import { createBSTSteps } from "@/lib/algorithms/bst";
 import { createTreeTraversalSteps } from "@/lib/algorithms/treeTraversals";
+import { createFibonacciSteps } from "@/lib/algorithms/fibonacci";
+import { createLCSSteps } from "@/lib/algorithms/lcs";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -547,6 +549,59 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createTreeTraversalSteps
+  },
+  {
+    slug: "fibonacci",
+    href: "/dp/fibonacci",
+    name: "Fibonacci Number",
+    category: "Dynamic Programming",
+    status: "Live",
+    eyebrow: "DP lab",
+    title: "Fibonacci 1D Table Memo vs Tab Flow",
+    panelTitle: "Fibonacci",
+    complexity: {
+      average: "O(n)",
+      worst: "O(n)",
+      space: "O(n)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function fib(n) {",
+      "  if (n <= 1) return n;",
+      "  if (memo[n]) return memo[n];",
+      "  dp[i] = dp[i-1] + dp[i-2];",
+      "  memo[n] = fib(n-1) + fib(n-2);",
+      "  return memo[n];",
+      "}"
+    ],
+    createSteps: createFibonacciSteps
+  },
+  {
+    slug: "lcs",
+    href: "/dp/lcs",
+    name: "Longest Common Subsequence",
+    category: "Dynamic Programming",
+    status: "Live",
+    eyebrow: "DP lab",
+    title: "LCS 2D Matrix Optimal Trace Flow",
+    panelTitle: "LCS",
+    complexity: {
+      average: "O(n*m)",
+      worst: "O(n*m)",
+      space: "O(n*m)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function LCS(A, B) {",
+      "  const dp = Array(n+1).fill(0);",
+      "  if (A[i-1] === B[j-1])",
+      "    dp[i][j] = dp[i-1][j-1] + 1;",
+      "  else",
+      "    dp[i][j] = max(dp[i-1][j], dp[i][j-1]);",
+      "  return backtrack(dp, n, m);",
+      "}"
+    ],
+    createSteps: createLCSSteps
   }
 ];
 
@@ -554,6 +609,7 @@ const sortingLessons = lessons.filter((l) => l.category === "Sorting");
 const searchingLessons = lessons.filter((l) => l.category === "Searching");
 const graphLessons = lessons.filter((l) => l.category === "Graphs");
 const treeLessons = lessons.filter((l) => l.category === "Trees");
+const dpLessons = lessons.filter((l) => l.category === "Dynamic Programming");
 
 export const topicGroups = [
   {
@@ -587,6 +643,15 @@ export const topicGroups = [
     label: "Trees",
     status: "Live",
     items: treeLessons.map((lesson) => ({
+      label: lesson.name,
+      href: lesson.href,
+      slug: lesson.slug
+    }))
+  },
+  {
+    label: "Dynamic Programming",
+    status: "Live",
+    items: dpLessons.map((lesson) => ({
       label: lesson.name,
       href: lesson.href,
       slug: lesson.slug
