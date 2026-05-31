@@ -24,13 +24,16 @@ Reading pseudocode isn't enough. AlgoLens lets you **watch** algorithms execute 
 
 ## Features
 
-### Live Modules
+### Live Modules (25+ Interactive Labs)
 
-| Module | Route | Highlights |
-|--------|-------|------------|
-| **Quick Sort** | `/sorting/quick-sort` | Partition flow, pivot selection, boundary swaps |
-| **Merge Sort** | `/sorting/merge-sort` | Recursive splitting, merge-front comparison, write-back |
-| **Binary Search** | `/searching/binary-search` | Sorted input, mid calculation, half elimination |
+| Category | Modules | Highlights |
+|----------|---------|------------|
+| **Sorting** | Quick Sort, Merge Sort, Bubble Sort, Insertion Sort, Selection Sort, Heap Sort, Radix Sort, Counting Sort | Partition flows, recursive merges, sifting, bucketing, and digit counting |
+| **Searching** | Binary Search, Linear Search, Interpolation Search, Two Pointer, Sliding Window | Boundary convergence, probing calculations, expansion/contraction, and intervals |
+| **Graphs** | BFS, DFS, Dijkstra's Algorithm | Queue boundaries, stack backtracking, priority queues, and shortest paths |
+| **Trees** | BST Operations, Tree Traversals, Trie | Root branching, Pre/In/Post traversals, character prefixes, and match logs |
+| **Dynamic Programming** | Fibonacci (Memo/Tab), Longest Common Subsequence | Call tree branches, 1D/2D table fills, backtracking optimal paths |
+| **System Design** | LRU Cache, Consistent Hashing | DLL recency, O(1) HashMap pointers, circular hashing ring, and clockwise routes |
 
 ### Core Capabilities
 
@@ -42,15 +45,17 @@ Reading pseudocode isn't enough. AlgoLens lets you **watch** algorithms execute 
 - **Explanation panel** — Plain-English narration of each operation
 - **Complexity notes** — Average, worst, space, and stability at a glance
 - **Progress bar** — Visual progress through the algorithm steps
+- **Step annotations** — User-added custom persistent notes per step (saves to `localStorage`)
+- **Shareable lesson URLs** — Dynamically sync values, steps, and split compared algorithms in the browser URL
 
 ### Design
 
 - Premium dark UI with glassmorphism panels and backdrop blur
-- Animated gradient hero text and dot-grid landing page
+- Custom theme visual palettes — Classic Obsidian, Emerald Glass, and Amethyst Space
+- Sensory Sound system — synthesized sound effects for compare, swap, success, and LRU eviction
 - Glowing bar states — blue (compare), yellow (pivot), red (swap), green (sorted)
 - Staggered bar entrance animations with spring easing
-- Fully responsive — desktop, tablet, and mobile layouts
-- Google Fonts (Inter) with custom scrollbar styling
+- Fully responsive — desktop, tablet, and mobile layouts with collapsible sidebars
 
 ---
 
@@ -139,25 +144,25 @@ Adding a new algorithm = write one `createSteps` function + register it in `less
 
 ### Phase 1 — More Sorting Algorithms
 
-- [ ] **Bubble Sort** — Simple swaps with pass-by-pass visualization
-- [ ] **Insertion Sort** — Shifting elements into their sorted position
-- [ ] **Selection Sort** — Finding minimums and placing them
-- [ ] **Heap Sort** — Heap construction + extract-max visualization
-- [ ] **Radix Sort** — Digit-by-digit bucketing animation
-- [ ] **Counting Sort** — Frequency array and cumulative placement
+- [x] **Bubble Sort** — Simple swaps with pass-by-pass visualization
+- [x] **Insertion Sort** — Shifting elements into their sorted position
+- [x] **Selection Sort** — Finding minimums and placing them
+- [x] **Heap Sort** — Heap construction + extract-max visualization
+- [x] **Radix Sort** — Digit-by-digit bucketing animation
+- [x] **Counting Sort** — Frequency array and cumulative placement
 
 ### Phase 2 — Searching & Divide-and-Conquer
 
-- [ ] **Linear Search** — Sequential scan with element highlighting
-- [ ] **Interpolation Search** — Probe position calculation visualization
-- [ ] **Two Pointer Technique** — Converging pointers on sorted arrays
-- [ ] **Sliding Window** — Window expansion/contraction on subarrays
+- [x] **Linear Search** — Sequential scan with element highlighting
+- [x] **Interpolation Search** — Probe position calculation visualization
+- [x] **Two Pointer Technique** — Converging pointers on sorted arrays
+- [x] **Sliding Window** — Window expansion/contraction on subarrays
 
 ### Phase 3 — Graph Algorithms
 
-- [ ] **BFS** — Level-order traversal with queue visualization
-- [ ] **DFS** — Stack-based exploration with backtracking
-- [ ] **Dijkstra's Algorithm** — Shortest path with priority queue and edge relaxation
+- [x] **BFS** — Level-order traversal with queue visualization
+- [x] **DFS** — Stack-based exploration with backtracking
+- [x] **Dijkstra's Algorithm** — Shortest path with priority queue and edge relaxation
 - [ ] **Bellman-Ford** — Negative weight edge handling
 - [ ] **Kruskal's MST** — Union-Find with edge sorting
 - [ ] **Prim's MST** — Greedy vertex addition
@@ -166,18 +171,18 @@ Adding a new algorithm = write one `createSteps` function + register it in `less
 
 ### Phase 4 — Tree Visualizers
 
-- [ ] **BST Insert / Delete / Search** — Node traversal with rotations
-- [ ] **Tree Traversals** — Inorder, Preorder, Postorder, Level-order side by side
+- [x] **BST Insert / Delete / Search** — Node traversal with rotations
+- [x] **Tree Traversals** — Inorder, Preorder, Postorder, Level-order side by side
 - [ ] **AVL Tree** — Self-balancing with rotation animations (LL, RR, LR, RL)
 - [ ] **Red-Black Tree** — Color flips and rotations
-- [ ] **Trie** — Prefix insertion and search character by character
+- [x] **Trie** — Prefix insertion and search character by character
 - [ ] **Segment Tree** — Range queries and lazy propagation
 - [ ] **Binary Heap** — Heapify-up / heapify-down with array ↔ tree dual view
 
 ### Phase 5 — Dynamic Programming
 
-- [ ] **Fibonacci (memoized vs tabulated)** — Call tree vs table fill comparison
-- [ ] **Longest Common Subsequence** — 2D table fill with backtracking
+- [x] **Fibonacci (memoized vs tabulated)** — Call tree vs table fill comparison
+- [x] **Longest Common Subsequence** — 2D table fill with backtracking
 - [ ] **0/1 Knapsack** — Weight/value table with item selection trace
 - [ ] **Coin Change** — Minimum coins table with solution reconstruction
 - [ ] **Edit Distance** — Character-by-character transformation matrix
@@ -186,9 +191,9 @@ Adding a new algorithm = write one `createSteps` function + register it in `less
 ### Phase 6 — System Design Flows
 
 - [ ] **URL Shortener** — Hashing, base62 encoding, redirect flow
-- [ ] **LRU Cache** — Doubly-linked list + hashmap with eviction animation
+- [x] **LRU Cache** — Doubly-linked list + hashmap with eviction animation
 - [ ] **Message Queue** — Producer → broker → consumer pipeline
-- [ ] **Load Balancer** — Round-robin, weighted, consistent hashing
+- [x] **Load Balancer** — Consistent hashing scaling ring visualization
 - [ ] **Rate Limiter** — Token bucket and sliding window counters
 - [ ] **Distributed ID Generator** — Snowflake ID bit layout
 - [ ] **CDN** — Origin → edge cache → client flow
@@ -197,10 +202,10 @@ Adding a new algorithm = write one `createSteps` function + register it in `less
 ### Phase 7 — UX & Learning Features
 
 - [ ] **Interview Mode** — Timed prompts, hints, complexity checks, and scoring
-- [ ] **Comparison View** — Run two algorithms side by side on the same input
-- [ ] **Step annotations** — User-added notes that persist per session
-- [ ] **Dark / Light theme toggle** — Full theme system with CSS custom properties
-- [ ] **Shareable lesson URLs** — Encode input + step index in the URL for sharing
+- [x] **Comparison View** — Run two algorithms side by side on the same input
+- [x] **Step annotations** — User-added notes that persist per session
+- [x] **Dark / Light theme toggle** — Full theme system with CSS visual palettes
+- [x] **Shareable lesson URLs** — Encode input + step index in the URL for sharing
 - [ ] **Bookmarks** — Save favorite configurations for later review
 - [ ] **Quiz Mode** — "What happens next?" prediction questions between steps
 - [ ] **Complexity Playground** — Input size slider showing O(n), O(n log n), O(n²) growth curves
@@ -209,13 +214,12 @@ Adding a new algorithm = write one `createSteps` function + register it in `less
 
 - [ ] **PWA support** — Offline-capable with service worker and manifest
 - [ ] **i18n** — Multi-language support for explanations
-- [ ] **Analytics** — Track which modules and steps users spend time on
 - [ ] **Embed mode** — Compact iframe-friendly view for blogs and courses
 - [ ] **API** — Headless step generation endpoint for third-party integrations
 - [ ] **Accessibility audit** — Full WCAG 2.1 AA compliance with screen reader testing
 - [ ] **Performance** — Code splitting per algorithm, lazy-loaded routes
 - [ ] **Testing** — Unit tests for step generators, Playwright E2E for all visualizers
-- [ ] **CI/CD** — GitHub Actions for lint, type-check, build, and deploy to Vercel
+- [x] **CI/CD** — Vercel production deployment and static prerendering build pipeline
 
 ---
 
