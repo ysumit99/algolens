@@ -4,7 +4,9 @@ export function Footer() {
   return (
     <footer className="global-footer">
       <div className="footer-brand">
-        <span className="footer-name">Sumit Yadav</span>
+        <a href="https://ysumit99.github.io/" target="_blank" rel="noopener noreferrer" className="footer-name-link" style={{ textDecoration: "none" }}>
+          <span className="footer-name" style={{ transition: "color 200ms var(--ease-smooth)" }}>Sumit Yadav</span>
+        </a>
         <span className="footer-title">Staff Engineer & System Architect</span>
       </div>
       <div className="footer-links">

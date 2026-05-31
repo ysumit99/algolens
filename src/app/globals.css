@@ -2458,6 +2458,10 @@ input:focus-visible {
   margin: 64px auto 0 auto;
 }
 
+.footer-name-link:hover .footer-name {
+  color: var(--blue);
+}
+
 @media (max-width: 600px) {
   .global-footer {
     flex-direction: column;
