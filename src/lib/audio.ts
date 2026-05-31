@@ -31,7 +31,7 @@ export function isAudioMuted(): boolean {
 }
 
 // Simple synthesizer tone player with soft gain envelope to prevent clicking
-function playTone(freqStart: number, freqEnd: number, duration: number, type: OscillatorType = "sine", gainVal = 0.08) {
+function playTone(freqStart: number, freqEnd: number, duration: number, type: OscillatorType = "sine", gainVal = 0.22) {
   if (globalMuted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -64,12 +64,12 @@ function playTone(freqStart: number, freqEnd: number, duration: number, type: Os
 
 // 1. playTick: A quick, crisp organic tick sound for default page step updates
 export function playTick() {
-  playTone(850, 850, 0.03, "sine", 0.04);
+  playTone(850, 850, 0.03, "sine", 0.15);
 }
 
 // 2. playSwipe: A pleasant swooshing slide tone representing swaps or value shifts
 export function playSwipe() {
-  playTone(350, 680, 0.18, "triangle", 0.06);
+  playTone(350, 680, 0.18, "triangle", 0.18);
 }
 
 // 3. playSuccess: A gorgeous arpeggiating major chord chime (C5 -> E5 -> G5 -> C6)
@@ -91,7 +91,7 @@ export function playSuccess() {
       osc.frequency.setValueAtTime(freq, playTime);
 
       gainNode.gain.setValueAtTime(0, playTime);
-      gainNode.gain.linearRampToValueAtTime(0.05, playTime + 0.01);
+      gainNode.gain.linearRampToValueAtTime(0.16, playTime + 0.01);
       gainNode.gain.exponentialRampToValueAtTime(0.0001, playTime + duration);
 
       osc.connect(gainNode);
@@ -107,5 +107,5 @@ export function playSuccess() {
 
 // 4. playEviction: A soft descending slide tone representing cache removals
 export function playEviction() {
-  playTone(320, 110, 0.28, "sine", 0.07);
+  playTone(320, 110, 0.28, "sine", 0.20);
 }
