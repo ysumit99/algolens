@@ -32,6 +32,18 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                const theme = localStorage.getItem("algolens-theme") || "obsidian";
+                if (theme !== "obsidian") {
+                  document.documentElement.setAttribute("data-theme", theme);
+                }
+              } catch (_) {}
+            `
+          }}
+        />
       </head>
       <body>{children}</body>
     </html>

@@ -1,9 +1,10 @@
 "use client";
-
+ 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getLesson, topicGroups, type Lesson } from "@/lib/lessons";
 import type { AnimationStep } from "@/lib/animation/types";
+import { playTick, playSwipe, playSuccess, playEviction, setAudioMuted } from "@/lib/audio";
 
 const DEFAULT_VALUES = [64, 28, 88, 12, 52, 96, 36, 72, 44, 8];
 const INPUT_LIMIT = 12;
@@ -21,6 +22,41 @@ export function LessonLab({ slug }: { slug: string }) {
   const [lruKey, setLruKey] = useState("A");
   const [lruVal, setLruVal] = useState("1");
   const [lruOp, setLruOp] = useState<"PUT" | "GET">("PUT");
+
+  const [isMuted, setIsMuted] = useState(false);
+  const [theme, setTheme] = useState("obsidian");
+
+  // Load sound and theme preferences on mount
+  useEffect(() => {
+    const savedMute = localStorage.getItem("algolens-muted") === "true";
+    setIsMuted(savedMute);
+    setAudioMuted(savedMute);
+
+    const savedTheme = localStorage.getItem("algolens-theme") || "obsidian";
+    setTheme(savedTheme);
+    if (savedTheme === "obsidian") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  }, []);
+
+  function handleThemeChange(newTheme: string) {
+    setTheme(newTheme);
+    localStorage.setItem("algolens-theme", newTheme);
+    if (newTheme === "obsidian") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", newTheme);
+    }
+  }
+
+  function handleMuteToggle() {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    setAudioMuted(nextMuted);
+    localStorage.setItem("algolens-muted", String(nextMuted));
+  }
 
   if (!lesson) {
     throw new Error(`Unknown lesson: ${slug}`);
@@ -115,6 +151,38 @@ export function LessonLab({ slug }: { slug: string }) {
 
   const steps = useMemo(() => lesson.createSteps(values), [lesson, values]);
   const currentStep = steps[stepIndex] ?? steps[0];
+
+  // Trigger synthesized audio effects on step change
+  useEffect(() => {
+    if (stepIndex === 0) return; // Don't beep on initial load / resets
+
+    const step = steps[stepIndex];
+    if (!step) return;
+
+    if (lesson.slug === "cache-flow") {
+      const lru = step.lruState;
+      if (lru) {
+        if (lru.hitOrMiss === "hit") {
+          playSuccess();
+        } else if (lru.hitOrMiss === "eviction") {
+          playEviction();
+        } else {
+          playTick();
+        }
+      } else {
+        playTick();
+      }
+      return;
+    }
+
+    if (step.swapIndices && step.swapIndices.length > 0) {
+      playSwipe();
+    } else if (step.sortedIndices && step.sortedIndices.length === values.length) {
+      playSuccess(); // Sort completion chime!
+    } else {
+      playTick();
+    }
+  }, [stepIndex, lesson.slug, steps, values.length]);
 
   /* ---- Playback timer ----------------------------------- */
   useEffect(() => {
@@ -216,6 +284,44 @@ export function LessonLab({ slug }: { slug: string }) {
             <span>Visual learning lab</span>
           </div>
         </Link>
+
+        <div className="sidebar-settings" style={{ padding: "0 16px 16px 16px", borderBottom: "1px solid var(--line)", marginBottom: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div>
+            <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "6px" }}>Visual Palette</label>
+            <select
+              className="algo-select"
+              style={{ width: "100%", height: "36px", padding: "0 10px", fontSize: "13px" }}
+              value={theme}
+              onChange={(e) => handleThemeChange(e.target.value)}
+              aria-label="Select theme"
+            >
+              <option value="obsidian">Classic Obsidian</option>
+              <option value="emerald">Emerald Glass</option>
+              <option value="amethyst">Amethyst Space</option>
+            </select>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ fontSize: "12px", color: "var(--soft)", fontWeight: 600 }}>Sensory Sound</span>
+            <button
+              type="button"
+              onClick={handleMuteToggle}
+              style={{
+                height: "32px",
+                minHeight: "32px",
+                padding: "0 12px",
+                fontSize: "11px",
+                fontWeight: 700,
+                borderColor: isMuted ? "rgba(255,107,107,0.3)" : "rgba(61,232,160,0.3)",
+                color: isMuted ? "var(--red)" : "var(--green)",
+                background: isMuted ? "var(--red-dim)" : "var(--green-dim)"
+              }}
+              aria-label={isMuted ? "Unmute sound effects" : "Mute sound effects"}
+            >
+              {isMuted ? "🔇 Muted" : "🔊 Sound On"}
+            </button>
+          </div>
+        </div>
 
         <nav className="topic-list">
           <section className="topic-group">

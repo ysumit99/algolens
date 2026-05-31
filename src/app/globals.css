@@ -2223,6 +2223,87 @@ a {
   color: var(--blue);
 }
 
+/* ============================================================
+   Multi-Theme Customizer Tokens
+   ============================================================ */
+
+/* Smooth Transitions for Theme Swapping */
+body, 
+.app-shell, 
+.sidebar, 
+.workspace, 
+.visualizer-panel, 
+.inspector, 
+.bar, 
+.graph-node, 
+.tree-node, 
+.dp-cell, 
+.dll-node, 
+.lru-hashmap-cell,
+.topic,
+button,
+pre,
+header,
+th,
+td {
+  transition: background 300ms var(--ease-smooth),
+              background-color 300ms var(--ease-smooth),
+              border-color 300ms var(--ease-smooth),
+              color 300ms var(--ease-smooth),
+              box-shadow 300ms var(--ease-smooth),
+              text-shadow 300ms var(--ease-smooth);
+}
+
+/* Emerald Glass Theme */
+[data-theme="emerald"] {
+  --bg:           #050806;
+  --bg-subtle:    #09100c;
+  --panel:        rgba(10, 24, 18, 0.75);
+  --panel-solid:  #0a1812;
+  --panel-strong: #10241b;
+  --line:         rgba(0, 230, 118, 0.08);
+  --line-strong:  rgba(0, 230, 118, 0.16);
+
+  --text:    #e0f7fa;
+  --muted:   #759a85;
+  --soft:    #a3cfb8;
+
+  --green:   #00e676;
+  --green-dim: rgba(0, 230, 118, 0.12);
+  --blue:    #26a69a;
+  --blue-dim: rgba(38, 166, 154, 0.12);
+  --yellow:  #cddc39;
+  --yellow-dim: rgba(205, 220, 57, 0.12);
+  --red:     #ff5252;
+  --red-dim: rgba(255, 82, 82, 0.12);
+  --violet:  #4db6ac;
+}
+
+/* Amethyst Deep Space Theme */
+[data-theme="amethyst"] {
+  --bg:           #07040c;
+  --bg-subtle:    #0c0714;
+  --panel:        rgba(16, 10, 26, 0.75);
+  --panel-solid:  #100a1a;
+  --panel-strong: #1b122b;
+  --line:         rgba(181, 140, 255, 0.08);
+  --line-strong:  rgba(181, 140, 255, 0.16);
+
+  --text:    #f3e5f5;
+  --muted:   #9fa8da;
+  --soft:    #c5cae9;
+
+  --green:   #ff4081;
+  --green-dim: rgba(255, 64, 129, 0.12);
+  --blue:    #b58cff;
+  --blue-dim: rgba(181, 140, 255, 0.12);
+  --yellow:  #ffb74d;
+  --yellow-dim: rgba(255, 183, 77, 0.12);
+  --red:     #ff5252;
+  --red-dim: rgba(255, 82, 82, 0.12);
+  --violet:  #e040fb;
+}
+
 
 
 
