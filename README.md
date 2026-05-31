@@ -20,8 +20,6 @@
 
 Reading pseudocode isn't enough. AlgoLens lets you **watch** algorithms execute — every comparison, swap, partition, and merge rendered as a fluid animation with synced code traces and plain-English explanations. It's the visual debugger you wished you had when learning DSA.
 
----
-
 **[🚀 See AlgoLens in Action →](https://algolens-cyan.vercel.app/)**
 
 ---
