@@ -18,6 +18,10 @@ export function LessonLab({ slug }: { slug: string }) {
   const [speed, setSpeed] = useState(700);
   const [treeInput, setTreeInput] = useState("");
 
+  const [lruKey, setLruKey] = useState("A");
+  const [lruVal, setLruVal] = useState("1");
+  const [lruOp, setLruOp] = useState<"PUT" | "GET">("PUT");
+
   if (!lesson) {
     throw new Error(`Unknown lesson: ${slug}`);
   }
@@ -35,6 +39,8 @@ export function LessonLab({ slug }: { slug: string }) {
         ? [1, 6]
         : lesson.slug === "lcs"
         ? [1]
+        : lesson.slug === "cache-flow"
+        ? [6501, 6602, 6703, -6500, 6804, -6600]
         : DEFAULT_VALUES;
     setValues(nextValues);
     setInput(nextValues.join(", "));
@@ -42,6 +48,49 @@ export function LessonLab({ slug }: { slug: string }) {
     setStepIndex(0);
     setIsPlaying(false);
   }, [lesson]);
+
+  function handleLruAdd() {
+    if (values.length >= 8) {
+      setInputError("Queue limit reached (max 8 operations).");
+      return;
+    }
+    const key = lruKey.toUpperCase().trim();
+    if (!key || key.length !== 1 || key < "A" || key > "Z") {
+      setInputError("Key must be a single letter A-Z.");
+      return;
+    }
+    let encoded = 0;
+    if (lruOp === "PUT") {
+      const val = parseInt(lruVal);
+      if (isNaN(val) || val < 1 || val > 99) {
+        setInputError("Value must be a number 1-99.");
+        return;
+      }
+      encoded = key.charCodeAt(0) * 100 + val;
+    } else {
+      encoded = -100 * key.charCodeAt(0);
+    }
+    
+    setInputError("");
+    setValues([...values, encoded]);
+    setStepIndex(0);
+    setIsPlaying(true);
+  }
+
+  function handleLruClear() {
+    setValues([]);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
+
+  function handleLruReset() {
+    const nextValues = [6501, 6602, 6703, -6500, 6804, -6600];
+    setValues(nextValues);
+    setStepIndex(0);
+    setIsPlaying(false);
+    setInputError("");
+  }
 
   function handleTreeInsert() {
     const val = parseInt(treeInput.trim());
@@ -248,6 +297,8 @@ export function LessonLab({ slug }: { slug: string }) {
               <TreeVisualizer step={currentStep} />
             ) : lesson.category === "Dynamic Programming" ? (
               <DPVisualizer step={currentStep} />
+            ) : lesson.category === "System Design" ? (
+              <LRUVisualizer step={currentStep} />
             ) : (
               <ArrayVisualizer step={currentStep} showWindowBracket={lesson.slug === "sliding-window"} />
             )}
@@ -272,6 +323,13 @@ export function LessonLab({ slug }: { slug: string }) {
                 <span className="legend-item"><span className="legend-dot pivot" /> Active Cell</span>
                 <span className="legend-item"><span className="legend-dot sorted" /> Selected Base</span>
                 <span className="legend-item"><span className="legend-dot path" /> Optimal Path</span>
+              </div>
+            ) : lesson.category === "System Design" ? (
+              <div className="bar-legend" aria-label="Color legend">
+                <span className="legend-item"><span className="legend-dot compare" style={{ background: "var(--blue)" }} /> HashMap Reference</span>
+                <span className="legend-item"><span className="legend-dot pivot" style={{ background: "var(--yellow)" }} /> Access / Hit (Active)</span>
+                <span className="legend-item"><span className="legend-dot sorted" style={{ background: "var(--green)" }} /> Prepend (Head / MRU)</span>
+                <span className="legend-item"><span className="legend-dot path" style={{ background: "var(--red)" }} /> Evicted Node (Tail / LRU)</span>
               </div>
             ) : (
               <div className="bar-legend" aria-label="Color legend">
@@ -522,6 +580,122 @@ export function LessonLab({ slug }: { slug: string }) {
                   </div>
                 </section>
               )
+            ) : lesson.slug === "cache-flow" ? (
+              <section>
+                <p className="eyebrow">Interactive LRU Console</p>
+                <div className="lru-console-tabs" style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+                  <button
+                    type="button"
+                    className={`tab-btn ${lruOp === "PUT" ? "active" : ""}`}
+                    style={{ flex: 1, height: "36px", minHeight: "36px", background: lruOp === "PUT" ? "var(--blue)" : "var(--panel-strong)", color: lruOp === "PUT" ? "var(--bg)" : "var(--text)", border: "1px solid var(--line-strong)", fontWeight: 800, borderRadius: "6px" }}
+                    onClick={() => setLruOp("PUT")}
+                  >
+                    PUT
+                  </button>
+                  <button
+                    type="button"
+                    className={`tab-btn ${lruOp === "GET" ? "active" : ""}`}
+                    style={{ flex: 1, height: "36px", minHeight: "36px", background: lruOp === "GET" ? "var(--blue)" : "var(--panel-strong)", color: lruOp === "GET" ? "var(--bg)" : "var(--text)", border: "1px solid var(--line-strong)", fontWeight: 800, borderRadius: "6px" }}
+                    onClick={() => setLruOp("GET")}
+                  >
+                    GET
+                  </button>
+                </div>
+                
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "12px" }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "4px" }}>Key</label>
+                    <select
+                      className="algo-select"
+                      style={{ width: "100%", height: "38px", padding: "0 10px", fontSize: "14px" }}
+                      value={lruKey}
+                      onChange={(e) => setLruKey(e.target.value)}
+                    >
+                      {["A", "B", "C", "D", "E", "F"].map((k) => (
+                        <option key={k} value={k}>{k}</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  {lruOp === "PUT" && (
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: "block", fontSize: "10px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: "4px" }}>Value</label>
+                      <select
+                        className="algo-select"
+                        style={{ width: "100%", height: "38px", padding: "0 10px", fontSize: "14px" }}
+                        value={lruVal}
+                        onChange={(e) => setLruVal(e.target.value)}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => (
+                          <option key={v} value={v}>{v}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+                  <button
+                    type="button"
+                    className="primary"
+                    style={{ flex: 2, height: "38px", minHeight: "38px" }}
+                    onClick={handleLruAdd}
+                  >
+                    + Add Operation
+                  </button>
+                  <button
+                    type="button"
+                    style={{ flex: 1, height: "38px", minHeight: "38px", borderColor: "rgba(255, 107, 107, 0.4)", color: "var(--red)" }}
+                    onClick={handleLruClear}
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                {inputError && (
+                  <p className="input-error" style={{ marginBottom: "12px" }}>{inputError}</p>
+                )}
+
+                <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid var(--line)", padding: "12px", borderRadius: "8px" }}>
+                  <p style={{ margin: "0 0 8px 0", fontSize: "11px", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Operation Queue</p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {values.length === 0 ? (
+                      <span style={{ fontSize: "12px", color: "var(--muted)", fontStyle: "italic" }}>No operations queued.</span>
+                    ) : (
+                      values.map((encoded, idx) => {
+                        const isPut = encoded > 0;
+                        const k = String.fromCharCode(Math.abs(Math.floor(encoded / 100)));
+                        const v = isPut ? String(encoded % 100) : "";
+                        return (
+                          <span
+                            key={idx}
+                            style={{
+                              fontSize: "11px",
+                              fontFamily: "monospace",
+                              padding: "4px 8px",
+                              borderRadius: "4px",
+                              background: isPut ? "var(--blue-dim)" : "var(--yellow-dim)",
+                              color: isPut ? "var(--blue)" : "var(--yellow)",
+                              border: `1px solid ${isPut ? "rgba(94, 170, 255, 0.2)" : "rgba(255, 209, 102, 0.2)"}`
+                            }}
+                          >
+                            {isPut ? `PUT(${k},${v})` : `GET(${k})`}
+                          </span>
+                        );
+                      })
+                    )}
+                  </div>
+                  {values.length > 0 && (
+                    <button
+                      type="button"
+                      style={{ width: "100%", height: "28px", minHeight: "28px", marginTop: "10px", fontSize: "11px", padding: 0 }}
+                      onClick={handleLruReset}
+                    >
+                      Reset to Default Queue
+                    </button>
+                  )}
+                </div>
+              </section>
             ) : (
               <section>
                 <p className="eyebrow">Try your own input</p>
@@ -996,6 +1170,101 @@ function DPVisualizer({ step }: { step: AnimationStep }) {
               </span>
             ))}
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LRUVisualizer({ step }: { step: AnimationStep }) {
+  const state = step.lruState;
+  if (!state) return null;
+
+  return (
+    <div className="lru-stage">
+      {/* HashMap visualization */}
+      <div className="lru-section">
+        <h3 className="lru-section-title">HashMap Index (Quick O(1) Lookups)</h3>
+        <div className="lru-hashmap-grid">
+          {["A", "B", "C", "D", "E", "F"].map((key) => {
+            const isIndexed = key in state.hashmap;
+            const val = state.hashmap[key];
+            const isActive = state.activeKey === key;
+            const stateClass = isActive ? "active" : isIndexed ? "filled" : "empty";
+            return (
+              <div key={key} className={`lru-hashmap-cell ${stateClass}`}>
+                <div className="cell-key">{key}</div>
+                <div className="cell-pointer">
+                  {isIndexed ? (
+                    <span className="pointer-link">➔ Node({key}:{val})</span>
+                  ) : (
+                    <span className="pointer-null">null</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* DLL visualization */}
+      <div className="lru-section">
+        <h3 className="lru-section-title">Doubly Linked List (Ordering by Recency)</h3>
+        <div className="lru-dll-container">
+          <div className="dll-endpoint head-label">
+            <span>HEAD</span>
+            <span className="dll-arrow">➔</span>
+          </div>
+
+          {state.list.length === 0 ? (
+            <div className="dll-empty">Cache is Empty</div>
+          ) : (
+            state.list.map((node, index) => {
+              const isLast = index === state.list.length - 1;
+              const isActive = state.activeKey === node.key;
+              return (
+                <div key={node.key} className="dll-node-wrapper">
+                  <div className={`dll-node ${node.state} ${isActive ? "active" : ""}`}>
+                    <div className="dll-node-prev">prev</div>
+                    <div className="dll-node-body">
+                      <span className="node-key">{node.key}</span>
+                      <span className="node-divider">:</span>
+                      <span className="node-value">{node.value}</span>
+                    </div>
+                    <div className="dll-node-next">next</div>
+                  </div>
+                  {!isLast && (
+                    <div className="dll-connection">
+                      <span className="dll-arrow-double">↔</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+
+          <div className="dll-endpoint tail-label">
+            <span className="dll-arrow">➔</span>
+            <span>TAIL</span>
+          </div>
+        </div>
+      </div>
+
+      {/* hit/miss overlay console output log */}
+      {state.hitOrMiss && (
+        <div className={`lru-log-badge ${state.hitOrMiss}`}>
+          <span className="log-icon">
+            {state.hitOrMiss === "hit" && "🟢"}
+            {state.hitOrMiss === "miss" && "🟠"}
+            {state.hitOrMiss === "eviction" && "🔴"}
+            {state.hitOrMiss === "update" && "🔵"}
+          </span>
+          <span className="log-text">
+            {state.hitOrMiss === "hit" && `Cache HIT for key "${state.activeKey}"! Value returned successfully. Moved to head.`}
+            {state.hitOrMiss === "miss" && `Cache MISS for key "${state.activeKey}"! Key not found in HashMap.`}
+            {state.hitOrMiss === "eviction" && `Evicting Least Recently Used tail node.`}
+            {state.hitOrMiss === "update" && `Inserting / Promoting node "${state.activeKey}" at head.`}
+          </span>
         </div>
       )}
     </div>

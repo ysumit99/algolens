@@ -57,6 +57,20 @@ export type DPState = {
   memoMap?: Record<number, number>;
 };
 
+export type LRUNode = {
+  key: string;
+  value: string;
+  state: "default" | "active" | "evicted" | "inserted";
+};
+
+export type LRUState = {
+  capacity: number;
+  hashmap: Record<string, string>;
+  list: LRUNode[];
+  hitOrMiss?: "hit" | "miss" | "eviction" | "update";
+  activeKey?: string;
+};
+
 export type AnimationStep = {
   id: string;
   title: string;
@@ -73,4 +87,5 @@ export type AnimationStep = {
   graphState?: GraphState;
   treeState?: TreeState;
   dpState?: DPState;
+  lruState?: LRUState;
 };

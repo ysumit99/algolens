@@ -18,6 +18,7 @@ import { createBSTSteps } from "@/lib/algorithms/bst";
 import { createTreeTraversalSteps } from "@/lib/algorithms/treeTraversals";
 import { createFibonacciSteps } from "@/lib/algorithms/fibonacci";
 import { createLCSSteps } from "@/lib/algorithms/lcs";
+import { createLRUCacheSteps } from "@/lib/algorithms/lrucache";
 import type { AnimationStep } from "@/lib/animation/types";
 
 export type Lesson = {
@@ -602,6 +603,46 @@ export const lessons: Lesson[] = [
       "}"
     ],
     createSteps: createLCSSteps
+  },
+  {
+    slug: "cache-flow",
+    href: "/system-design/cache-flow",
+    name: "LRU Cache",
+    category: "System Design",
+    status: "Live",
+    eyebrow: "System Design lab",
+    title: "LRU Cache HashMap + DLL Flow",
+    panelTitle: "LRU Cache",
+    complexity: {
+      average: "O(1)",
+      worst: "O(1)",
+      space: "O(capacity)",
+      stable: "N/A"
+    },
+    codeLines: [
+      "function get(key) {",
+      "  if (!map.has(key)) return null;",
+      "  const node = map.get(key);",
+      "  moveToHead(node);",
+      "  return node.value;",
+      "}",
+      "function put(key, value) {",
+      "  if (map.has(key)) {",
+      "    const node = map.get(key);",
+      "    node.value = value;",
+      "    moveToHead(node);",
+      "  } else {",
+      "    if (map.size >= capacity) {",
+      "      const tail = popTail();",
+      "      map.delete(tail.key);",
+      "    }",
+      "    const newNode = new Node(key, value);",
+      "    addToHead(newNode);",
+      "    map.put(key, newNode);",
+      "  }",
+      "}"
+    ],
+    createSteps: createLRUCacheSteps
   }
 ];
 
@@ -610,6 +651,7 @@ const searchingLessons = lessons.filter((l) => l.category === "Searching");
 const graphLessons = lessons.filter((l) => l.category === "Graphs");
 const treeLessons = lessons.filter((l) => l.category === "Trees");
 const dpLessons = lessons.filter((l) => l.category === "Dynamic Programming");
+const sysDesignLessons = lessons.filter((l) => l.category === "System Design");
 
 export const topicGroups = [
   {
@@ -659,12 +701,12 @@ export const topicGroups = [
   },
   {
     label: "System Design",
-    status: "Planned",
-    items: [
-      { label: "URL Shortener", href: "#", slug: "url-shortener" },
-      { label: "Cache Flow", href: "#", slug: "cache-flow" },
-      { label: "Message Queue", href: "#", slug: "message-queue" }
-    ]
+    status: "Live",
+    items: sysDesignLessons.map((lesson) => ({
+      label: lesson.name,
+      href: lesson.href,
+      slug: lesson.slug
+    }))
   }
 ];
 
